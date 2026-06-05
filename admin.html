@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Marketplace Admin | Digital Asset Console</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app" class="hidden">
+      <header class="header">
+        <div class="header-inner">
+          <div class="header-brand">
+            <img src="./image/logo.png" alt="Logo" class="header-logo" onerror="this.style.display='none'" />
+            <div>
+              <div class="header-title">Marketplace Admin</div>
+              <div class="header-subtitle">Digital Asset & Account Marketplace</div>
+            </div>
+          </div>
+          <div class="header-actions">
+            <span id="admin-email-display" class="header-email"></span>
+            <button id="logout-btn" class="btn btn-outline">Logout</button>
+          </div>
+        </div>
+      </header>
+
+      <nav class="nav-tabs">
+        <div class="nav-tabs-inner" id="tab-nav">
+          <button class="tab-btn active" data-tab="listings">Digital Listings</button>
+          <button class="tab-btn" data-tab="purchases">Purchases</button>
+          <button class="tab-btn" data-tab="vault">Delivery Vault</button>
+          <button class="tab-btn" data-tab="disputes">Disputes</button>
+          <button class="tab-btn" data-tab="config">Gateway</button>
+          <button class="tab-btn" data-tab="users">Users</button>
+          <a href="purchasesadmin.html" class="tab-btn" style="text-decoration:none;" target="_blank">Marketplace</a>
+        </div>
+      </nav>
+
+      <main class="max-w-7xl px-4 py-6">
+
+        <!-- ============================================================
+             TAB: DIGITAL LISTINGS
+             ============================================================ -->
+        <section id="tab-listings" class="tab-content active">
+          <div class="card mb-6">
+            <h2 class="card-header">Advanced Log Upload Console</h2>
+            <p class="card-subheader">Publish new digital account credentials for sale. Secret vault data is never exposed to buyers before payment approval.</p>
+            <form id="listing-form" class="sectioned-form">
+
+              <!-- SECTION 1: PUBLIC LISTING DATA -->
+              <div class="form-section">
+                <div class="section-divider">
+                  <span class="section-divider-icon">&#128196;</span>
+                  <span class="section-divider-label">PUBLIC LISTING DATA</span>
+                  <span class="section-divider-badge">Visible to All</span>
+                </div>
+                <p class="section-divider-desc">These details are shown to all visitors on the marketplace. No sensitive information here.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div>
+                    <label class="form-label" for="ast-platform">Platform *</label>
+                    <select id="ast-platform" required class="form-select">
+                      <option value="">-- Select Platform --</option>
+                      <option value="Facebook">Facebook</option>
+                      <option value="Instagram">Instagram</option>
+                      <option value="TikTok">TikTok</option>
+                      <option value="YouTube">YouTube</option>
+                      <option value="Twitter / X">Twitter / X</option>
+                      <option value="Snapchat">Snapchat</option>
+                      <option value="Telegram">Telegram</option>
+                      <option value="Discord">Discord</option>
+                      <option value="WhatsApp">WhatsApp</option>
+                      <option value="Signal">Signal</option>
+                      <option value="Reddit">Reddit</option>
+                      <option value="LinkedIn">LinkedIn</option>
+                      <option value="Pinterest">Pinterest</option>
+                      <option value="Twitch">Twitch</option>
+                      <option value="OnlyFans">OnlyFans</option>
+                      <option value="Netflix">Netflix</option>
+                      <option value="Spotify">Spotify</option>
+                      <option value="Disney+">Disney+</option>
+                      <option value="HBO Max">HBO Max</option>
+                      <option value="Amazon Prime">Amazon Prime</option>
+                      <option value="Hulu">Hulu</option>
+                      <option value="Crunchyroll">Crunchyroll</option>
+                      <option value="Steam">Steam</option>
+                      <option value="Epic Games">Epic Games</option>
+                      <option value="Xbox / Microsoft">Xbox / Microsoft</option>
+                      <option value="PlayStation / Sony">PlayStation / Sony</option>
+                      <option value="Ubisoft">Ubisoft</option>
+                      <option value="Riot Games">Riot Games</option>
+                      <option value="Coinbase">Coinbase</option>
+                      <option value="Binance">Binance</option>
+                      <option value="Kraken">Kraken</option>
+                      <option value="PayPal">PayPal</option>
+                      <option value="Stripe">Stripe</option>
+                      <option value="Square / Cash App">Square / Cash App</option>
+                      <option value="Venmo">Venmo</option>
+                      <option value="Verified Business">Verified Business</option>
+                      <option value="Premium Subscription">Premium Subscription</option>
+                      <option value="VPN Service">VPN Service</option>
+                      <option value="Email Account">Email Account</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="form-label" for="ast-title">Listing Title *</label>
+                    <input id="ast-title" type="text" required class="form-input" placeholder="e.g. Verified Instagram Account 50K Followers" />
+                  </div>
+                  <div>
+                    <label class="form-label" for="ast-price">Price (&#8358;) *</label>
+                    <input id="ast-price" type="number" step="0.01" min="0" required class="form-input" placeholder="0.00" />
+                  </div>
+                  <div>
+                    <label class="form-label" for="ast-image">Preview Image URL</label>
+                    <input id="ast-image" type="url" class="form-input" placeholder="https://example.com/preview.jpg" />
+                  </div>
+                  <div class="md:col-span-2">
+                    <label class="form-label" for="ast-description">Description</label>
+                    <textarea id="ast-description" rows="3" class="form-textarea" placeholder="Describe the account and what the buyer will receive..."></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SECTION 2: TECHNICAL METADATA -->
+              <div class="form-section">
+                <div class="section-divider section-divider-meta">
+                  <span class="section-divider-icon">&#128202;</span>
+                  <span class="section-divider-label">TECHNICAL METADATA</span>
+                  <span class="section-divider-badge section-divider-badge-meta">Account Info</span>
+                </div>
+                <p class="section-divider-desc">Detailed technical information about the account. Displayed to buyers before purchase.</p>
+
+                <div class="metadata-grid">
+                  <div>
+                    <label class="form-label" for="ast-account-age">Account Age</label>
+                    <input id="ast-account-age" type="text" class="form-input" placeholder="e.g. 3 years, 6 months" />
+                  </div>
+                  <div>
+                    <label class="form-label" for="ast-followers">Followers Count</label>
+                    <input id="ast-followers" type="text" class="form-input" placeholder="e.g. 50K, 1.2M" />
+                  </div>
+                  <div>
+                    <label class="form-label" for="ast-likes">Likes Count</label>
+                    <input id="ast-likes" type="text" class="form-input" placeholder="e.g. 12K total likes" />
+                  </div>
+                  <div>
+                    <label class="form-label" for="ast-engagement">Engagement Rate</label>
+                    <input id="ast-engagement" type="text" class="form-input" placeholder="e.g. 3.5%, High" />
+                  </div>
+                  <div>
+                    <label class="form-label" for="ast-monetization">Monetization Status</label>
+                    <select id="ast-monetization" class="form-select">
+                      <option value="">-- Select --</option>
+                      <option value="Active">Active</option>
+                      <option value="Demonetized">Demonetized</option>
+                      <option value="Limited">Limited</option>
+                      <option value="None">None</option>
+                      <option value="Unknown">Unknown</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="form-label" for="ast-can-pages">Can Create Pages</label>
+                    <select id="ast-can-pages" class="form-select">
+                      <option value="">-- Select --</option>
+                      <option value="Yes">Yes</option>
+                      <option value="No">No</option>
+                      <option value="Unknown">Unknown</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="form-label" for="ast-region">Region / Country</label>
+                    <input id="ast-region" type="text" class="form-input" placeholder="e.g. United States, Nigeria" />
+                  </div>
+                  <div>
+                    <label class="form-label" for="ast-email-status">Linked Email Status</label>
+                    <select id="ast-email-status" class="form-select">
+                      <option value="">-- Select --</option>
+                      <option value="Verified">Verified</option>
+                      <option value="Unverified">Unverified</option>
+                      <option value="None">None</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="form-label" for="ast-recovery-status">Recovery Status</label>
+                    <select id="ast-recovery-status" class="form-select">
+                      <option value="">-- Select --</option>
+                      <option value="Set">Set</option>
+                      <option value="Not Set">Not Set</option>
+                      <option value="Unknown">Unknown</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SECTION 3: SECRET ACCOUNT DATA (VAULT) -->
+              <div class="form-section">
+                <div class="section-divider section-divider-vault">
+                  <span class="section-divider-icon">&#128274;</span>
+                  <span class="section-divider-label">SECRET ACCOUNT DATA</span>
+                  <span class="section-divider-badge section-divider-badge-vault">Hidden Until Approval</span>
+                </div>
+                <p class="section-divider-desc section-divider-desc-vault">These credentials are stored in the encrypted delivery vault. Buyers NEVER see this before payment + admin approval. Access is logged and audited.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div>
+                    <label class="form-label" for="ast-account-username">Account Username / Email</label>
+                    <input id="ast-account-username" type="text" class="form-input vault-input" placeholder="account@example.com" />
+                  </div>
+                  <div>
+                    <label class="form-label" for="ast-account-password">Account Password</label>
+                    <input id="ast-account-password" type="text" class="form-input vault-input" placeholder="Secure password" />
+                  </div>
+                  <div>
+                    <label class="form-label" for="ast-recovery-email">Recovery Email</label>
+                    <input id="ast-recovery-email" type="text" class="form-input vault-input" placeholder="recovery@example.com" />
+                  </div>
+                  <div>
+                    <label class="form-label" for="ast-recovery-password">Recovery Password</label>
+                    <input id="ast-recovery-password" type="text" class="form-input vault-input" placeholder="Recovery password" />
+                  </div>
+                  <div class="md:col-span-2">
+                    <label class="form-label" for="ast-backup-codes">Backup Codes</label>
+                    <textarea id="ast-backup-codes" rows="2" class="form-textarea vault-input" placeholder="One per line"></textarea>
+                  </div>
+                  <div class="md:col-span-2">
+                    <label class="form-label" for="ast-token-strings">Token Strings</label>
+                    <textarea id="ast-token-strings" rows="2" class="form-textarea vault-input" placeholder="OAuth tokens, API keys, session tokens..."></textarea>
+                  </div>
+                  <div class="md:col-span-2">
+                    <label class="form-label" for="ast-cookie-payloads">Cookie Payloads</label>
+                    <textarea id="ast-cookie-payloads" rows="2" class="form-textarea vault-input" placeholder="Cookie data, session cookies..."></textarea>
+                  </div>
+                  <div class="md:col-span-2">
+                    <label class="form-label" for="ast-session-data">Session Data</label>
+                    <textarea id="ast-session-data" rows="2" class="form-textarea vault-input" placeholder="Session strings, authentication data..."></textarea>
+                  </div>
+                  <div class="md:col-span-2">
+                    <label class="form-label" for="ast-private-links">Private Links</label>
+                    <textarea id="ast-private-links" rows="2" class="form-textarea vault-input" placeholder="One URL per line"></textarea>
+                  </div>
+                  <div class="md:col-span-2">
+                    <label class="form-label" for="ast-secret-notes">Secret Notes</label>
+                    <textarea id="ast-secret-notes" rows="2" class="form-textarea vault-input" placeholder="Any additional secret information for the buyer"></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex justify-end" style="margin-top: 1rem;">
+                <button type="submit" id="ast-submit-btn" class="btn btn-lg btn-accent">
+                  <span id="ast-submit-text">Publish Listing</span>
+                  <span id="ast-spinner" class="spinner hidden"></span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2 class="card-header">Manage Listings</h2>
+            <p class="card-subheader">All digital account listings and their current status.</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Platform</th>
+                    <th>Price (&#8358;)</th>
+                    <th>Status</th>
+                    <th>Vault</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="listings-tbody">
+                  <tr><td colspan="8" class="empty-state">Loading listings...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             TAB: PURCHASES
+             ============================================================ -->
+        <section id="tab-purchases" class="tab-content">
+          <div class="card">
+            <h2 class="card-header">Purchase Requests</h2>
+            <p class="card-subheader">Review and approve or reject buyer purchase requests. Approving releases the delivery vault to the buyer.</p>
+
+            <div style="margin-bottom: 1.5rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button class="btn btn-sm btn-outline filter-btn active" data-filter="pending">Pending</button>
+              <button class="btn btn-sm btn-outline filter-btn" data-filter="approved">Approved</button>
+              <button class="btn btn-sm btn-outline filter-btn" data-filter="rejected">Rejected</button>
+              <button class="btn btn-sm btn-outline filter-btn" data-filter="all">All</button>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Asset</th>
+                    <th>Buyer</th>
+                    <th>Amount (&#8358;)</th>
+                    <th>Reference</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="purchases-tbody">
+                  <tr><td colspan="7" class="empty-state">Loading purchases...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             TAB: DELIVERY VAULT
+             ============================================================ -->
+        <section id="tab-vault" class="tab-content">
+          <div class="card">
+            <h2 class="card-header">Delivery Vault</h2>
+            <p class="card-subheader">Secure credential release history. Vault contents are only visible to the buyer after admin approval.</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Asset</th>
+                    <th>Buyer</th>
+                    <th>Status</th>
+                    <th>Released</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="vault-tbody">
+                  <tr><td colspan="5" class="empty-state">Loading vault...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style="margin-top: 1rem;" class="card">
+            <h2 class="card-header">Vault Security Notice</h2>
+            <p class="card-subheader">Sensitive credential access is logged and audited.</p>
+            <div class="vault-notice">
+              <p>&#128274; Credentials are stored encrypted at rest.</p>
+              <p>&#128274; Delivery vault contents are NEVER exposed in asset listing queries.</p>
+              <p>&#128274; Buyers can only access vault contents AFTER payment is approved by admin.</p>
+              <p>&#128274; All vault releases are timestamped and recorded in the audit log.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             TAB: DISPUTES
+             ============================================================ -->
+        <section id="tab-disputes" class="tab-content">
+          <div class="card">
+            <h2 class="card-header">Disputes & Support</h2>
+            <p class="card-subheader">Resolve buyer disputes and respond to support requests.</p>
+            <div id="disputes-container" class="space-y-4">
+              <p class="empty-state">Loading disputes...</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             TAB: GATEWAY CONFIG
+             ============================================================ -->
+        <section id="tab-config" class="tab-content">
+          <div class="card">
+            <h2 class="card-header">Payment Gateway Configuration</h2>
+            <p class="card-subheader">Update payment collection details visible to buyers during checkout.</p>
+            <form id="config-form" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label class="form-label" for="cfg-bank-name">Bank Name</label>
+                <input id="cfg-bank-name" type="text" class="form-input" />
+              </div>
+              <div>
+                <label class="form-label" for="cfg-account-number">Account Number</label>
+                <input id="cfg-account-number" type="text" class="form-input" />
+              </div>
+              <div>
+                <label class="form-label" for="cfg-holder-name">Account Holder Name</label>
+                <input id="cfg-holder-name" type="text" class="form-input" />
+              </div>
+              <div>
+                <label class="form-label" for="cfg-crypto-wallet">Crypto Wallet Address</label>
+                <input id="cfg-crypto-wallet" type="text" class="form-input" />
+              </div>
+              <div class="md:col-span-2 flex justify-end">
+                <button type="submit" id="config-submit-btn" class="btn btn-lg btn-accent">
+                  <span id="config-submit-text">Save Configuration</span>
+                  <span id="config-spinner" class="spinner hidden"></span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             TAB: USERS
+             ============================================================ -->
+        <section id="tab-users" class="tab-content">
+          <div class="card">
+            <h2 class="card-header">User Management</h2>
+            <p class="card-subheader">Search, view, and manage platform user accounts.</p>
+              <div class="search-row">
+                <input id="user-search-input" type="text" class="search-input" placeholder="Search by email or user ID..." />
+                <button id="user-search-btn" class="btn btn-md btn-dark">Search</button>
+              </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Balance (&#8358;)</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="users-tbody">
+                  <tr><td colspan="6" class="empty-state">Loading users...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <div id="toast-container"></div>
+    <div id="modal-container"></div>
+
+    <script src="app.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

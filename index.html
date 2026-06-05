@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Honorable Logs Marketplace</title>
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --black-solid: #000000;
+            --black-soft: #050505;
+            --charcoal-panel: #121212;
+            --charcoal-elevated: #1A1A1A;
+            --gold-primary: #D4AF37;
+            --gold-bright: #FFD700;
+            --gold-soft: #E5D3B3;
+            --gold-muted: #B8962E;
+            --white-pure: #FFFFFF;
+            --text-muted: #9E9E9E;
+            --text-soft: #B0B0B0;
+            --border-subtle: #2A2A2A;
+            --border-gold: rgba(212, 175, 55, 0.3);
+            --danger: #FF4444;
+            --transition-smooth: all 0.3s ease-in-out;
+            --shadow-gold: 0 0 20px rgba(212, 175, 55, 0.15);
+            --shadow-heavy: 0 8px 32px rgba(0, 0, 0, 0.6);
+            --font-primary: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-primary);
+            background-color: var(--black-solid);
+            color: var(--white-pure);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        a {
+            color: var(--gold-primary);
+            text-decoration: none;
+            transition: var(--transition-smooth);
+        }
+
+        a:hover {
+            color: var(--gold-bright);
+        }
+
+        /* ─── HEADER ─── */
+        .site-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(5, 5, 5, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 0 40px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .header-logo {
+            height: 40px;
+            width: auto;
+            filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.35));
+            transition: var(--transition-smooth);
+        }
+
+        .header-logo:hover {
+            filter: drop-shadow(0 0 16px rgba(212, 175, 55, 0.65));
+        }
+
+        .brand-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--white-pure);
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-name .gold-accent {
+            color: var(--gold-primary);
+        }
+
+        .badge-ap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            font-weight: 400;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            background: transparent;
+            border: 1px solid var(--border-subtle);
+            border-radius: 3px;
+            padding: 1px 5px;
+            cursor: default;
+            transition: var(--transition-smooth);
+            user-select: none;
+            opacity: 0.5;
+            line-height: 1.2;
+        }
+
+        .badge-ap:hover {
+            opacity: 1;
+            border-color: var(--gold-muted);
+            color: var(--gold-soft);
+            cursor: pointer;
+        }
+
+        .cta-access-btn {
+            background: transparent;
+            border: 1px solid var(--gold-primary);
+            color: var(--gold-primary);
+            padding: 10px 24px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            text-transform: uppercase;
+            font-family: var(--font-primary);
+        }
+
+        .cta-access-btn:hover {
+            background: var(--gold-primary);
+            color: var(--black-solid);
+            box-shadow: var(--shadow-gold);
+        }
+
+        /* ─── HERO ─── */
+        .hero {
+            padding: 140px 40px 60px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .hero-inner {
+            display: flex;
+            align-items: center;
+            gap: 60px;
+        }
+
+        .hero-left {
+            flex: 1;
+            text-align: left;
+        }
+
+        .hero-left h1 {
+            font-size: 3.2rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 24px;
+            color: var(--white-pure);
+        }
+
+        .hero-left h1 .gold-highlight {
+            color: var(--gold-primary);
+            text-shadow: 0 0 30px rgba(212, 175, 55, 0.2);
+        }
+
+        .hero-left .hero-sub {
+            font-size: 1.15rem;
+            color: var(--gold-soft);
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .hero-left .hero-description {
+            font-size: 1rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            line-height: 1.8;
+            margin-bottom: 0;
+        }
+
+        .hero-right {
+            flex-shrink: 0;
+        }
+
+        /* ─── FEATURE MATRIX ─── */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            max-width: 1100px;
+            margin: 0 auto 80px;
+            padding: 0 40px;
+        }
+
+        .feature-card {
+            background: var(--charcoal-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 36px 28px;
+            text-align: center;
+            transition: var(--transition-smooth);
+        }
+
+        .feature-card:hover {
+            border-color: var(--border-gold);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-gold);
+        }
+
+        .feature-icon {
+            font-size: 2.4rem;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .feature-card h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--white-pure);
+            margin-bottom: 10px;
+            letter-spacing: 0.3px;
+        }
+
+        .feature-card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+        }
+
+        .feature-card .feature-tag {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 4px 12px;
+            border: 1px solid var(--border-gold);
+            border-radius: 20px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--gold-primary);
+        }
+
+        /* ─── SMARTPHONE FRAME ─── */
+        .phone-frame {
+            position: relative;
+            width: 290px;
+            height: 570px;
+            border-radius: 36px;
+            border: 3px solid var(--gold-primary);
+            background: var(--charcoal-panel);
+            box-shadow: var(--shadow-gold), inset 0 0 30px rgba(0,0,0,0.8);
+            padding: 10px;
+            flex-shrink: 0;
+        }
+
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            border-radius: 28px;
+            background: #000000;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .phone-notch {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 110px;
+            height: 24px;
+            background: #000000;
+            border-radius: 12px;
+            z-index: 10;
+        }
+
+        .phone-promo {
+            padding: 46px 14px 16px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-subtle);
+            flex-shrink: 0;
+        }
+
+        .phone-promo p {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--white-pure);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            line-height: 1.3;
+        }
+
+        .phone-promo p .gold-word {
+            color: var(--gold-primary);
+        }
+
+        .phone-social-stage {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        .phone-social-slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            opacity: 0;
+            transform: scale(0.88);
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+            pointer-events: none;
+            will-change: opacity, transform;
+        }
+
+        .phone-social-slide.active {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+
+        /* ─── PHASE 1: LOGO ─── */
+        .phase-logo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            transform: scale(0.88);
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+            will-change: opacity, transform;
+        }
+
+        .phase-logo.phase-active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .social-icon {
+            width: 64px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-smooth);
+        }
+
+        .social-icon svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            transition: var(--transition-smooth);
+        }
+
+        .phone-social-slide.active .social-icon svg {
+            filter: drop-shadow(0 0 14px var(--brand-color));
+        }
+
+        .social-name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--brand-color, var(--gold-soft));
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: var(--transition-smooth);
+        }
+
+        /* ─── PHASE 2: MARKETING ─── */
+        .phase-marketing {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            opacity: 0;
+            transform: scale(0.88);
+            pointer-events: none;
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+            will-change: opacity, transform;
+            padding: 20px 16px;
+        }
+
+        .phase-marketing.phase-active {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: auto;
+        }
+
+        .gold-ribbon {
+            width: 80%;
+            height: 8px;
+            background: linear-gradient(90deg, #BF953F, #FCF6BA, #B38728, #FBF5B7, #BF953F);
+            background-size: 200% 100%;
+            border-radius: 4px;
+            position: relative;
+            animation: ribbonShimmer 3s ease-in-out infinite;
+            transform-origin: center center;
+        }
+
+        .gold-ribbon::before,
+        .gold-ribbon::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 12px;
+            height: 12px;
+            background: linear-gradient(135deg, #BF953F, #FCF6BA, #B38728);
+            border-radius: 2px;
+            transform: translateY(-50%) rotate(45deg);
+            z-index: -1;
+        }
+
+        .gold-ribbon::before {
+            left: -6px;
+        }
+
+        .gold-ribbon::after {
+            right: -6px;
+        }
+
+        @keyframes ribbonShimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .marketing-text {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            text-align: center;
+            line-height: 1.6;
+            max-width: 220px;
+            letter-spacing: 0.2px;
+        }
+
+        .marketing-text strong {
+            color: var(--white-pure);
+            font-weight: 700;
+        }
+
+        .marketing-text .gold-word {
+            color: var(--gold-primary);
+            font-weight: 700;
+        }
+
+        .phone-badge {
+            position: absolute;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.5rem;
+            color: #333;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* ─── AUTH DESK ─── */
+        .auth-section {
+            padding: 40px 40px 100px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .auth-desk {
+            background: var(--charcoal-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 40px 36px;
+            box-shadow: var(--shadow-heavy);
+        }
+
+        .auth-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 32px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 12px 0;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            font-family: var(--font-primary);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            position: relative;
+        }
+
+        .auth-tab::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: transparent;
+            transition: var(--transition-smooth);
+        }
+
+        .auth-tab.active {
+            color: var(--gold-primary);
+        }
+
+        .auth-tab.active::after {
+            background: var(--gold-primary);
+        }
+
+        .auth-tab:hover {
+            color: var(--gold-soft);
+        }
+
+        .auth-form {
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .auth-form.active {
+            display: flex;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-soft);
+            font-weight: 500;
+        }
+
+        .form-group input {
+            background: var(--black-soft);
+            border: 1px solid var(--border-subtle);
+            border-radius: 4px;
+            padding: 14px 16px;
+            font-size: 0.95rem;
+            color: var(--white-pure);
+            font-family: var(--font-primary);
+            transition: var(--transition-smooth);
+            outline: none;
+        }
+
+        .form-group input::placeholder {
+            color: #555;
+        }
+
+        .form-group input:focus {
+            border-color: var(--gold-muted);
+            box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.15);
+        }
+
+        .form-group input:user-invalid {
+            border-color: var(--danger);
+        }
+
+        .auth-submit {
+            background: var(--gold-primary);
+            border: none;
+            border-radius: 4px;
+            padding: 15px 0;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--black-solid);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-family: var(--font-primary);
+            margin-top: 4px;
+        }
+
+        .auth-submit:hover {
+            background: var(--gold-bright);
+            box-shadow: var(--shadow-gold);
+        }
+
+        .auth-submit:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .auth-toggle-link {
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .auth-toggle-link a {
+            color: var(--gold-primary);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .auth-toggle-link a:hover {
+            color: var(--gold-bright);
+        }
+
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-subtle);
+        }
+
+        /* ─── FOOTER ─── */
+        .site-footer {
+            text-align: center;
+            padding: 30px 40px;
+            border-top: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 1050px) {
+            .hero-inner {
+                flex-direction: column;
+                text-align: center;
+                gap: 40px;
+            }
+            .hero-left {
+                text-align: center;
+            }
+            .hero-left .hero-description {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .feature-grid {
+                grid-template-columns: 1fr;
+                padding: 0 20px;
+            }
+            .hero-left h1 {
+                font-size: 2.2rem;
+            }
+            .site-header {
+                padding: 0 20px;
+            }
+            .hero {
+                padding: 120px 20px 60px;
+            }
+            .auth-section {
+                padding: 20px 20px 80px;
+            }
+            .brand-name {
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-left h1 {
+                font-size: 1.7rem;
+            }
+            .auth-desk {
+                padding: 28px 20px;
+            }
+            .brand-name .full-text {
+                display: none;
+            }
+            .header-logo {
+                height: 32px;
+            }
+            .phone-frame {
+                width: 230px;
+                height: 460px;
+                border-radius: 28px;
+            }
+            .phone-screen {
+                border-radius: 22px;
+            }
+            .social-icon svg {
+                width: 80%;
+                height: 80%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ═══════════════ GLOBAL HEADER ═══════════════ -->
+    <header class="site-header" id="siteHeader">
+        <div class="header-left">
+            <img src="./image/logo.png" alt="Honorable Logs Marketplace" class="header-logo" onerror="this.style.display='none'">
+            <span class="brand-name">
+                <span class="full-text">Honorable Logs <span class="gold-accent">Marketplace</span></span>
+                <span class="badge-ap" id="adminRedirect" title="v2.1">AP</span>
+            </span>
+        </div>
+        <div>
+            <button class="cta-access-btn" id="scrollToAuth">Get Access</button>
+        </div>
+    </header>
+
+    <!-- ═══════════════ HERO & VALUE PROPOSITION ═══════════════ -->
+    <section class="hero">
+        <div class="hero-inner">
+            <div class="hero-left">
+                <h1>
+                    The Premiere<br>
+                    <span class="gold-highlight">Asset Clearinghouse</span>
+                </h1>
+                <p class="hero-sub">Honorable Logs Marketplace — trusted by the industry's leading operators.</p>
+                <p class="hero-description">
+                    The ultimate, secure destination to buy premium social logs of any type, high-anonymity VPN nodes, and targeted social media profile boosting assets. Built for speed, managed with cryptographic discretion, and engineered to deliver instant results.
+                </p>
+            </div>
+            <div class="hero-right">
+                <div class="phone-frame">
+                    <div class="phone-screen">
+                        <div class="phone-notch">
+                            <div class="speaker-grill"></div>
+                            <div class="camera-dot"></div>
+                        </div>
+                        <div class="phone-promo">
+                            <p>Buy your <span class="gold-word">social logs</span> at <span class="gold-word">Honorable Logs Marketplace</span></p>
+                        </div>
+                        <div class="phone-social-stage" id="phoneSocialStage"></div>
+                        <div class="phone-badge">&#x2022; live market feed &#x2022;</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════ FEATURE MATRIX ═══════════════ -->
+    <div class="feature-grid">
+        <div class="feature-card">
+            <span class="feature-icon">&#x1F4CB;</span>
+            <h3>Social Logs</h3>
+            <p>Verified, high-quality historical profiles across all major networks. Rigorously validated for authenticity and readiness.</p>
+            <span class="feature-tag">Premium Data</span>
+        </div>
+        <div class="feature-card">
+            <span class="feature-icon">&#x1F310;</span>
+            <h3>VPN Assets</h3>
+            <p>Secure, elite proxy routes and dedicated operational virtual private network configurations for uncompromised anonymity.</p>
+            <span class="feature-tag">Elite Routing</span>
+        </div>
+        <div class="feature-card">
+            <span class="feature-icon">&#x1F4C8;</span>
+            <h3>Social Boosting</h3>
+            <p>High-velocity performance enhancements for accounts looking to expand outreach metrics and accelerate growth.</p>
+            <span class="feature-tag">Rapid Scaling</span>
+        </div>
+    </div>
+
+    <!-- ═══════════════ AUTHENTICATION DESK ═══════════════ -->
+    <section class="auth-section" id="authPanel">
+        <div class="auth-desk">
+            <!-- Tabs -->
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="signin" id="tabSignIn">Sign In</button>
+                <button class="auth-tab" data-tab="signup" id="tabSignUp">Sign Up</button>
+            </div>
+
+            <!-- Sign In Form -->
+            <form class="auth-form active" id="signInForm" novalidate autocomplete="off">
+                <div class="form-group">
+                    <label for="signinEmail">Email Address</label>
+                    <input
+                        type="email"
+                        id="signinEmail"
+                        placeholder="you@example.com"
+                        required
+                        pattern="[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$"
+                    >
+                </div>
+                <div class="form-group">
+                    <label for="signinPassword">Password</label>
+                    <input
+                        type="password"
+                        id="signinPassword"
+                        placeholder="&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;"
+                        required
+                        minlength="8"
+                    >
+                </div>
+                <button type="submit" class="auth-submit" id="signInBtn">Sign In</button>
+                <p class="auth-toggle-link">
+                    Don't have any account yet? <a id="switchToSignUp">Sign Up</a>
+                </p>
+            </form>
+
+            <!-- Sign Up Form -->
+            <form class="auth-form" id="signUpForm" novalidate autocomplete="off">
+                <div class="form-group">
+                    <label for="signupName">Full Name</label>
+                    <input
+                        type="text"
+                        id="signupName"
+                        placeholder="John Doe"
+                        required
+                        minlength="2"
+                    >
+                </div>
+                <div class="form-group">
+                    <label for="signupEmail">Email Address</label>
+                    <input
+                        type="email"
+                        id="signupEmail"
+                        placeholder="you@example.com"
+                        required
+                        pattern="[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$"
+                    >
+                </div>
+                <div class="form-group">
+                    <label for="signupPassword">Create Secure Password</label>
+                    <input
+                        type="password"
+                        id="signupPassword"
+                        placeholder="&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;"
+                        required
+                        minlength="8"
+                    >
+                </div>
+                <button type="submit" class="auth-submit" id="signUpBtn">Sign Up</button>
+                <p class="auth-toggle-link">
+                    Already have an account? <a id="switchToSignIn">Sign In</a>
+                </p>
+            </form>
+        </div>
+    </section>
+
+    <!-- ═══════════════ FOOTER ═══════════════ -->
+    <footer class="site-footer">
+        &copy; 2026 Honorable Logs Marketplace. All rights reserved.
+    </footer>
+
+    <!-- ═══════════════ EXTERNAL APP LOGIC (must load first) ═══════════════ -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./app.js"></script>
+
+    <!-- ═══════════════ INTERNAL JAVASCRIPT ═══════════════ -->
+    <script>
+        (function() {
+            'use strict';
+
+            /* ─── DOM REFS ─── */
+            const tabSignIn = document.getElementById('tabSignIn');
+            const tabSignUp = document.getElementById('tabSignUp');
+            const signInForm = document.getElementById('signInForm');
+            const signUpForm = document.getElementById('signUpForm');
+            const signInBtn = document.getElementById('signInBtn');
+            const signUpBtn = document.getElementById('signUpBtn');
+            const switchToSignUp = document.getElementById('switchToSignUp');
+            const switchToSignIn = document.getElementById('switchToSignIn');
+            const adminBtn = document.getElementById('adminRedirect');
+            const scrollBtn = document.getElementById('scrollToAuth');
+            const authPanel = document.getElementById('authPanel');
+
+            /* ─── TAB SWITCHING ─── */
+            function activateTab(tab) {
+                if (tab === 'signin') {
+                    tabSignIn.classList.add('active');
+                    tabSignUp.classList.remove('active');
+                    signInForm.classList.add('active');
+                    signUpForm.classList.remove('active');
+                } else {
+                    tabSignUp.classList.add('active');
+                    tabSignIn.classList.remove('active');
+                    signUpForm.classList.add('active');
+                    signInForm.classList.remove('active');
+                }
+            }
+
+            tabSignIn.addEventListener('click', function() { activateTab('signin'); });
+            tabSignUp.addEventListener('click', function() { activateTab('signup'); });
+            switchToSignUp.addEventListener('click', function(e) { e.preventDefault(); activateTab('signup'); });
+            switchToSignIn.addEventListener('click', function(e) { e.preventDefault(); activateTab('signin'); });
+
+            /* ─── STEALTH ADMIN REDIRECT ─── */
+            adminBtn.addEventListener('click', function() {
+                window.location.href = './market.html';
+            });
+
+            /* ─── SMOOTH SCROLL TO AUTH ─── */
+            scrollBtn.addEventListener('click', function() {
+                authPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+
+            /* ─── SOCIAL ROTATION ENGINE ─── */
+            (function() {
+                var brands = [
+                    {
+                        name: 'Facebook',
+                        color: '#1877F2',
+                        svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>'
+                    },
+                    {
+                        name: 'Instagram',
+                        color: '#E1306C',
+                        svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069M12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>'
+                    },
+                    {
+                        name: 'X / Twitter',
+                        color: '#FFFFFF',
+                        svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>'
+                    },
+                    {
+                        name: 'WhatsApp',
+                        color: '#25D366',
+                        svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>'
+                    },
+                    {
+                        name: 'Telegram',
+                        color: '#24A1DE',
+                        svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0a12 12 0 00-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>'
+                    }
+                ];
+
+                var stage = document.getElementById('phoneSocialStage');
+                if (!stage) return;
+                stage.innerHTML = '';
+
+                for (var i = 0; i < brands.length; i++) {
+                    var slide = document.createElement('div');
+                    slide.className = 'phone-social-slide';
+                    slide.style.setProperty('--brand-color', brands[i].color);
+                    slide.innerHTML =
+                        '<div class="phase-logo">' +
+                            '<div class="social-icon" style="color:' + brands[i].color + '">' + brands[i].svg + '</div>' +
+                            '<span class="social-name">' + brands[i].name + '</span>' +
+                        '</div>' +
+                        '<div class="phase-marketing">' +
+                            '<div class="gold-ribbon"></div>' +
+                            '<p class="marketing-text">With <strong>Honorable Logs Marketplace</strong>, you get <span class="gold-word">premium logs</span> delivered fast, reliably, and <span class="gold-word">instantly</span>. Experience a seamless marketplace built for speed, trust, and convenience.</p>' +
+                        '</div>';
+                    stage.appendChild(slide);
+                }
+
+                var slides = stage.querySelectorAll('.phone-social-slide');
+                var total = slides.length;
+                var phaseTimer = null;
+                var slideTimer = null;
+
+                function clearTimers() {
+                    if (slideTimer) { clearTimeout(slideTimer); slideTimer = null; }
+                    if (phaseTimer) { clearTimeout(phaseTimer); phaseTimer = null; }
+                }
+
+                function resetAllSlides() {
+                    for (var i = 0; i < total; i++) {
+                        slides[i].classList.remove('active');
+                        var l = slides[i].querySelector('.phase-logo');
+                        var m = slides[i].querySelector('.phase-marketing');
+                        if (l) l.classList.remove('phase-active');
+                        if (m) m.classList.remove('phase-active');
+                    }
+                }
+
+                function runSlide(index) {
+                    clearTimers();
+                    resetAllSlides();
+
+                    var slide = slides[index];
+                    slide.classList.add('active');
+
+                    var logo = slide.querySelector('.phase-logo');
+                    var marketing = slide.querySelector('.phase-marketing');
+
+                    /* PHASE 1: Logo scales in (0s - 2.5s) */
+                    if (logo) logo.classList.add('phase-active');
+
+                    /* PHASE 2: Ribbon + marketing text (2.5s - 6.5s) */
+                    phaseTimer = setTimeout(function() {
+                        if (logo) logo.classList.remove('phase-active');
+                        if (marketing) marketing.classList.add('phase-active');
+                    }, 2500);
+
+                    /* PHASE 3: Fade out & advance (6.5s - 7.0s fade, 7.0s switch) */
+                    slideTimer = setTimeout(function() {
+                        slide.classList.remove('active');
+                        setTimeout(function() {
+                            runSlide((index + 1) % total);
+                        }, 500);
+                    }, 6500);
+                }
+
+                runSlide(0);
+            })();
+
+            /* ─── SET BUTTON LOADING STATE ─── */
+            function setLoading(btn, isLoading, originalText) {
+                if (isLoading) {
+                    btn.disabled = true;
+                    btn.textContent = 'Processing...';
+                } else {
+                    btn.disabled = false;
+                    btn.textContent = originalText;
+                }
+            }
+
+            /* ─── AUTH HANDLERS FROM app.js ───
+             *  window.authHandlers.signIn / signUp are provided by app.js.
+             */
+
+            window.authHandlers = window.authHandlers || null;
+
+            /* ─── HANDLE SIGN IN ─── */
+            signInForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                if (!signInForm.checkValidity()) {
+                    signInForm.reportValidity();
+                    return;
+                }
+
+                const email = document.getElementById('signinEmail').value.trim();
+                const password = document.getElementById('signinPassword').value;
+
+                setLoading(signInBtn, true, 'Sign In');
+
+                try {
+                    if (window.authHandlers && typeof window.authHandlers.signIn === 'function') {
+                        await window.authHandlers.signIn(email, password);
+                    } else {
+                        console.error('[HLM] authHandlers.signIn not available. app.js may not have loaded.');
+                        alert('Authentication system is not ready. Please refresh the page.');
+                    }
+                } catch (err) {
+                    console.error('[HLM] Sign In error:', err);
+                    alert('Authentication failed. Please try again.');
+                } finally {
+                    setLoading(signInBtn, false, 'Sign In');
+                }
+            });
+
+            /* ─── HANDLE SIGN UP ─── */
+            signUpForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                if (!signUpForm.checkValidity()) {
+                    signUpForm.reportValidity();
+                    return;
+                }
+
+                const name = document.getElementById('signupName').value.trim();
+                const email = document.getElementById('signupEmail').value.trim();
+                const password = document.getElementById('signupPassword').value;
+
+                setLoading(signUpBtn, true, 'Sign Up');
+
+                try {
+                    if (window.authHandlers && typeof window.authHandlers.signUp === 'function') {
+                        await window.authHandlers.signUp(name, email, password);
+                    } else {
+                        console.error('[HLM] authHandlers.signUp not available. app.js may not have loaded.');
+                        alert('Registration system is not ready. Please refresh the page.');
+                    }
+                } catch (err) {
+                    console.error('[HLM] Sign Up error:', err);
+                    alert('Registration failed. Please try again.');
+                } finally {
+                    setLoading(signUpBtn, false, 'Sign Up');
+                }
+            });
+
+        })();
+    </script>
+
+</body>
+</html>

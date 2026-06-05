@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Honorable Logs Marketplace</title>
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --black-solid: #000000;
+            --black-soft: #050505;
+            --charcoal-panel: #111111;
+            --charcoal-elevated: #1A1A1A;
+            --gold-primary: #D4AF37;
+            --gold-bright: #FFD700;
+            --gold-soft: #E5D3B3;
+            --gold-muted: #B8962E;
+            --white-pure: #FFFFFF;
+            --text-soft: #BBBBBB;
+            --text-muted: #888888;
+            --border-subtle: #2A2A2A;
+            --border-gold: rgba(212, 175, 55, 0.3);
+            --transition-smooth: all 0.3s ease-in-out;
+            --shadow-gold: 0 0 20px rgba(212, 175, 55, 0.1);
+            --font-primary: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            --sidebar-width: 260px;
+            --mobile-header-height: 60px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-primary);
+            background: var(--black-solid);
+            color: var(--white-pure);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        /* ─── SIDEBAR ─── */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--charcoal-panel);
+            border-right: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            overflow-y: auto;
+            transition: transform 0.35s ease-in-out;
+        }
+
+        .sidebar-header {
+            padding: 24px 20px 20px;
+            border-bottom: 1px solid var(--border-subtle);
+            flex-shrink: 0;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--white-pure);
+            letter-spacing: 0.3px;
+        }
+
+        .sidebar-nav {
+            padding: 12px 0;
+            flex: 1;
+        }
+
+        .nav-category {
+            padding: 16px 20px 6px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            font-size: 0.88rem;
+            color: var(--text-soft);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--white-pure);
+        }
+
+        .nav-item.active {
+            color: var(--gold-primary);
+            border-left-color: var(--gold-primary);
+            background: rgba(212, 175, 55, 0.06);
+        }
+
+        .nav-item .nav-icon {
+            font-size: 1rem;
+            width: 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        /* ─── MOBILE TOP BAR ─── */
+        .mobile-top-bar {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--mobile-header-height);
+            background: var(--charcoal-panel);
+            border-bottom: 1px solid var(--border-subtle);
+            z-index: 1001;
+            align-items: center;
+            padding: 0 16px;
+            gap: 12px;
+        }
+
+        .hamburger-btn {
+            background: transparent;
+            border: none;
+            color: var(--gold-primary);
+            font-size: 1.6rem;
+            cursor: pointer;
+            padding: 4px;
+            line-height: 1;
+        }
+
+        .mobile-top-bar .mobile-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--white-pure);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 999;
+        }
+
+        /* ─── MAIN WORKSPACE ─── */
+        .main-workspace {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            padding: 30px 36px 60px;
+            max-width: 1200px;
+        }
+
+        /* ─── WALLET BALANCE CARD ─── */
+        .wallet-card {
+            background: var(--charcoal-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 36px 24px;
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .wallet-card .wallet-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .wallet-card .wallet-balance {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: var(--gold-primary);
+            letter-spacing: 1px;
+        }
+
+        /* ─── PAGE CONTENT SECTIONS ─── */
+        .page-content {
+            display: none;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        /* ─── QUICK ACTION DECK ─── */
+        .section-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--white-pure);
+            margin-bottom: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .action-card {
+            background: var(--charcoal-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 28px 16px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-card:hover {
+            border-color: var(--border-gold);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-gold);
+        }
+
+        .action-card .action-icon {
+            font-size: 2rem;
+        }
+
+        .action-card .action-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-soft);
+            line-height: 1.3;
+        }
+
+        .action-card.locked {
+            opacity: 0.45;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .action-card.locked:hover {
+            transform: none;
+            box-shadow: none;
+            border-color: var(--border-subtle);
+        }
+
+        .coming-soon-badge {
+            position: absolute;
+            top: 10px;
+            right: -28px;
+            background: var(--gold-primary);
+            color: var(--black-solid);
+            font-size: 0.55rem;
+            font-weight: 700;
+            padding: 3px 32px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            transform: rotate(45deg);
+            line-height: 1.4;
+        }
+
+        /* ─── LOGS LOCKER ─── */
+        .locker-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .locker-item {
+            background: var(--charcoal-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 20px;
+            transition: var(--transition-smooth);
+        }
+
+        .locker-item .locker-platform {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--white-pure);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .locker-credential {
+            background: var(--black-solid);
+            border: 1px solid var(--border-subtle);
+            border-radius: 4px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .locker-credential .cred-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            flex-shrink: 0;
+        }
+
+        .locker-credential .cred-value {
+            font-size: 0.8rem;
+            color: var(--text-soft);
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+        }
+
+        .locker-credential .cred-hidden {
+            color: var(--text-muted);
+            letter-spacing: 2px;
+        }
+
+        .locker-credential .reveal-btn {
+            background: transparent;
+            border: 1px solid var(--border-gold);
+            color: var(--gold-primary);
+            font-size: 0.65rem;
+            padding: 4px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            flex-shrink: 0;
+            font-family: var(--font-primary);
+        }
+
+        .locker-credential .reveal-btn:hover {
+            background: var(--gold-primary);
+            color: var(--black-solid);
+        }
+
+        .locker-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            grid-column: 1 / -1;
+        }
+
+        /* ─── TRANSACTION HISTORY ─── */
+        .history-table-wrap {
+            overflow-x: auto;
+            margin-bottom: 40px;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .history-table th {
+            text-align: left;
+            padding: 12px 16px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-subtle);
+            font-weight: 600;
+        }
+
+        .history-table td {
+            padding: 14px 16px;
+            color: var(--text-soft);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-badge.pending {
+            background: rgba(255, 193, 7, 0.15);
+            color: #FFC107;
+            border: 1px solid rgba(255, 193, 7, 0.3);
+        }
+
+        .status-badge.approved {
+            background: rgba(40, 167, 69, 0.15);
+            color: #28A745;
+            border: 1px solid rgba(40, 167, 69, 0.3);
+        }
+
+        .history-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* ─── FUND WALLET ─── */
+        .fund-form {
+            max-width: 420px;
+            margin-bottom: 40px;
+        }
+
+        .fund-form .form-group {
+            margin-bottom: 16px;
+        }
+
+        .fund-form label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .fund-form input,
+        .fund-form select {
+            width: 100%;
+            background: var(--black-solid);
+            border: 1px solid var(--border-subtle);
+            border-radius: 4px;
+            padding: 12px 14px;
+            font-size: 0.9rem;
+            color: var(--white-pure);
+            font-family: var(--font-primary);
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+
+        .fund-form input:focus,
+        .fund-form select:focus {
+            border-color: var(--gold-muted);
+        }
+
+        .fund-form select option {
+            background: var(--charcoal-panel);
+        }
+
+        /* ─── HELPDESK ─── */
+        .helpdesk-section {
+            margin-top: 16px;
+            margin-bottom: 40px;
+        }
+
+        .helpdesk-section textarea {
+            width: 100%;
+            min-height: 140px;
+            background: var(--black-solid);
+            border: 1px solid var(--gold-muted);
+            border-radius: 6px;
+            padding: 16px;
+            font-size: 0.9rem;
+            color: var(--white-pure);
+            font-family: var(--font-primary);
+            outline: none;
+            resize: vertical;
+            transition: var(--transition-smooth);
+            margin-bottom: 16px;
+        }
+
+        .helpdesk-section textarea:focus {
+            box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.2);
+        }
+
+        .helpdesk-section textarea::placeholder {
+            color: #555;
+        }
+
+        .submit-ticket-btn {
+            background: var(--gold-primary);
+            border: none;
+            border-radius: 4px;
+            padding: 14px 32px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--black-solid);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-family: var(--font-primary);
+        }
+
+        .submit-ticket-btn:hover {
+            background: var(--gold-bright);
+            box-shadow: var(--shadow-gold);
+        }
+
+        .submit-ticket-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        /* ─── BANK DETAILS ─── */
+        .bank-details {
+            display: none;
+            background: var(--charcoal-elevated);
+            border: 1px solid var(--border-gold);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .bank-details.visible {
+            display: block;
+        }
+
+        .bank-details h3 {
+            font-size: 0.85rem;
+            color: var(--gold-primary);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .bank-details .bank-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 0.85rem;
+        }
+
+        .bank-details .bank-row:last-child {
+            border-bottom: none;
+        }
+
+        .bank-details .bank-label {
+            color: var(--text-muted);
+        }
+
+        .bank-details .bank-value {
+            color: var(--white-pure);
+            font-weight: 600;
+        }
+
+        .bank-details .bank-amount {
+            color: var(--gold-primary);
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .bank-details .bank-note {
+            margin-top: 12px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* ─── TOP BAR (LOGOUT) ─── */
+        .dashboard-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            margin-bottom: 20px;
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: 1px solid var(--border-gold);
+            color: var(--gold-primary);
+            padding: 8px 20px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: var(--font-primary);
+            transition: var(--transition-smooth);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .logout-btn:hover {
+            background: var(--gold-primary);
+            color: var(--black-solid);
+            box-shadow: var(--shadow-gold);
+        }
+
+        .logout-btn.mobile {
+            margin-left: auto;
+            padding: 6px 14px;
+            font-size: 0.7rem;
+        }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 1023px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay.active {
+                display: block;
+            }
+
+            .mobile-top-bar {
+                display: flex;
+            }
+
+            .main-workspace {
+                margin-left: 0;
+                padding: calc(var(--mobile-header-height) + 20px) 16px 40px;
+            }
+
+            .action-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 12px;
+            }
+
+            .wallet-card .wallet-balance {
+                font-size: 2.2rem;
+            }
+
+            .locker-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .history-table {
+                font-size: 0.8rem;
+            }
+
+            .history-table th,
+            .history-table td {
+                padding: 10px 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .action-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .action-card {
+                padding: 20px 12px 16px;
+            }
+
+            .action-card .action-icon {
+                font-size: 1.5rem;
+            }
+
+            .wallet-card .wallet-balance {
+                font-size: 1.8rem;
+            }
+
+            .main-workspace {
+                padding: calc(var(--mobile-header-height) + 16px) 12px 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ═══════════════ MOBILE TOP BAR ═══════════════ -->
+    <header class="mobile-top-bar" id="mobileTopBar">
+        <button class="hamburger-btn" id="hamburgerBtn" aria-label="Toggle menu">&#x2630;</button>
+        <span class="mobile-title">Honorable Logs Marketplace</span>
+        <button class="logout-btn mobile" id="logoutBtnMobile">Log Out</button>
+    </header>
+
+    <!-- ═══════════════ SIDEBAR OVERLAY ═══════════════ -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- ═══════════════ SIDEBAR NAVIGATION ═══════════════ -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>Honorable Logs Marketplace</h2>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-category">GENERAL</div>
+            <div class="nav-item active" data-section="dashboard">
+                <span class="nav-icon">&#x1F4CA;</span> Dashboard
+            </div>
+
+            <div class="nav-category">HONORABLE MARKETPLACE</div>
+            <div class="nav-item" data-link="./boostsocial.html">
+                <span class="nav-icon">&#x26A1;</span> Boost Social Account
+            </div>
+            <div class="nav-item" data-link="./purchaselogs.html">
+                <span class="nav-icon">&#x1F6D2;</span> Purchase Social Media Logs
+            </div>
+            <div class="nav-item coming-soon">
+                <span class="nav-icon">&#x1F4F1;</span> Get Your Virtual Number
+            </div>
+
+            <div class="nav-category">PAYMENT &amp; INVENTORY</div>
+            <div class="nav-item" data-section="fund">
+                <span class="nav-icon">&#x1F4B3;</span> Fund Wallet
+            </div>
+            <div class="nav-item" data-link="./locker.html">
+                <span class="nav-icon">&#x1F510;</span> Ordered Logs Locker
+            </div>
+            <div class="nav-item" data-section="history">
+                <span class="nav-icon">&#x1F4DC;</span> Transaction History
+            </div>
+
+            <div class="nav-category">CONTACT US</div>
+            <a class="nav-item" href=" https://wa.me/message/7VFKUGB2H5RIG1" target="_blank" rel="noopener">
+                <span class="nav-icon">&#x1F4AC;</span> WhatsApp Link
+            </a>
+            <a class="nav-item" href="https://chat.whatsapp.com/HUU2EUbwvIrF50G1sBDXBG" target="_blank" rel="noopener">
+                <span class="nav-icon">&#x1F465;</span> WhatsApp-community Link
+            </a>
+            <a class="nav-item" href="https://t.me/" target="_blank" rel="noopener">
+                <span class="nav-icon">&#x2708;</span> Telegram Link
+            </a>
+
+            <div class="nav-category">HELPDESK</div>
+            <div class="nav-item" data-action="support">
+                <span class="nav-icon">&#x1F3A7;</span> Support 24hrs
+            </div>
+        </nav>
+    </aside>
+
+    <!-- ═══════════════ MAIN WORKSPACE ═══════════════ -->
+    <main class="main-workspace" id="mainWorkspace">
+
+        <!-- ─── TOP BAR WITH LOGOUT ─── -->
+        <div class="dashboard-topbar">
+            <button class="logout-btn" id="logoutBtn">Log Out</button>
+        </div>
+
+        <!-- ─── WALLET BALANCE CARD ─── -->
+        <section class="wallet-card">
+            <p class="wallet-label">MY WALLET BALANCE</p>
+            <p class="wallet-balance" id="walletBalance">NGN 0.00</p>
+        </section>
+
+        <!-- ─── PAGE: DASHBOARD (DEFAULT) ─── -->
+        <div class="page-content active" id="pageDashboard">
+            <section class="quick-actions">
+                <h2 class="section-title">HONORABLE LOGS MARKETPLACE</h2>
+                <div class="action-grid">
+                    <div class="action-card locked">
+                        <div class="coming-soon-badge">COMING SOON</div>
+                        <span class="action-icon">&#x1F4F1;</span>
+                        <span class="action-label">Get Your Virtual Number</span>
+                    </div>
+                    <div class="action-card" id="boostCard">
+                        <span class="action-icon">&#x1F4C8;</span>
+                        <span class="action-label">Boost Social Media Account</span>
+                    </div>
+                    <div class="action-card" id="lockerCard">
+                        <span class="action-icon">&#x1F512;</span>
+                        <span class="action-label">Ordered Logs Locker</span>
+                    </div>
+                    <div class="action-card" id="purchaseCard">
+                        <span class="action-icon">&#x1F6CD;</span>
+                        <span class="action-label">Purchase Social Media Logs</span>
+                    </div>
+                    <div class="action-card" id="supportCard">
+                        <span class="action-icon">&#x1F3A7;</span>
+                        <span class="action-label">Support 24hrs</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ─── PAGE: LOGS LOCKER ─── -->
+        <div class="page-content" id="pageLocker">
+            <h2 class="section-title">&#x1F510; Ordered Logs Locker</h2>
+            <div class="locker-grid" id="lockerGrid">
+                <div class="locker-empty">No purchased logs found. Your ordered credentials will appear here.</div>
+            </div>
+        </div>
+
+        <!-- ─── PAGE: TRANSACTION HISTORY ─── -->
+        <div class="page-content" id="pageHistory">
+            <h2 class="section-title">&#x1F4DC; Transaction History</h2>
+            <div class="history-table-wrap">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody">
+                        <tr>
+                            <td colspan="4">
+                                <div class="history-empty">No transactions yet.</div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ─── PAGE: FUND WALLET ─── -->
+        <div class="page-content" id="pageFund">
+            <h2 class="section-title">&#x1F4B3; Fund Wallet</h2>
+            <div class="fund-form">
+                <div class="form-group">
+                    <label for="fundAmount">Amount (NGN)</label>
+                    <input type="number" id="fundAmount" placeholder="1000" min="100">
+                </div>
+                <div class="form-group">
+                    <label for="fundMethod">Payment Method</label>
+                    <select id="fundMethod">
+                        <option value="">Select a method</option>
+                        <option value="bank_transfer">Bank Transfer</option>
+                        <option value="card">Debit Card</option>
+                        <option value="crypto">Cryptocurrency</option>
+                    </select>
+                </div>
+                <button class="submit-ticket-btn" id="fundBtn">Fund Wallet</button>
+
+                <!-- ─── BANK TRANSFER DETAILS ─── -->
+                <div class="bank-details" id="bankDetails">
+                    <h3>&#x1F4B0; Bank Transfer Details</h3>
+                    <div class="bank-row">
+                        <span class="bank-label">Bank</span>
+                        <span class="bank-value" id="bankName">OPAY</span>
+                    </div>
+                    <div class="bank-row">
+                        <span class="bank-label">Account Name</span>
+                        <span class="bank-value" id="bankAccountName">Obiagwu Favour Chibuike</span>
+                    </div>
+                    <div class="bank-row">
+                        <span class="bank-label">Account Number</span>
+                        <span class="bank-value" id="bankAccountNumber">7069681553</span>
+                    </div>
+                    <div class="bank-row">
+                        <span class="bank-label">Amount to Send</span>
+                        <span class="bank-amount" id="bankAmountDisplay">NGN 0.00</span>
+                    </div>
+                    <p class="bank-note">After making the transfer, click "Fund Wallet" again to submit your request for approval.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── HELPDESK (always visible below active page) ─── -->
+        <section class="helpdesk-section" id="helpdeskSection">
+            <h2 class="section-title">&#x1F3A7; Customer Support 24hrs</h2>
+            <textarea id="ticketText" placeholder="Type your problem, ticket request, or platform question here..."></textarea>
+            <button class="submit-ticket-btn" id="submitTicketBtn">Submit Ticket</button>
+        </section>
+
+    </main>
+
+    <!-- ═══════════════ EXTERNAL APP LOGIC (must load first) ═══════════════ -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./app.js"></script>
+
+    <!-- ═══════════════ INTERNAL JAVASCRIPT ═══════════════ -->
+    <script>
+        (function() {
+            'use strict';
+
+            /* ═══════════════════════════════════════════
+               SESSION SECURITY GATEKEEPER
+               Waits for Supabase to init, then checks real session
+               ═══════════════════════════════════════════ */
+            (function checkAuth() {
+                var client = window.__supabase || window.supabaseClient;
+                if (!client) {
+                    return setTimeout(checkAuth, 100);
+                }
+                client.auth.getSession().then(function (result) {
+                    if (result.error || !result.data.session) {
+                        window.location.href = './index.html';
+                    } else {
+                        window.userSession = result.data.session;
+                        window.authUser = result.data.session.user;
+                        window.sessionUser = result.data.session.user;
+                    }
+                }).catch(function () {
+                    window.location.href = './index.html';
+                });
+            })();
+
+            /* ─── DOM REFS ─── */
+            var sidebar = document.getElementById('sidebar');
+            var overlay = document.getElementById('sidebarOverlay');
+            var hamburger = document.getElementById('hamburgerBtn');
+
+            /* ─── MOBILE SIDEBAR TOGGLE ─── */
+            function openSidebar() {
+                sidebar.classList.add('open');
+                overlay.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeSidebar() {
+                sidebar.classList.remove('open');
+                overlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            hamburger.addEventListener('click', function() {
+                if (sidebar.classList.contains('open')) {
+                    closeSidebar();
+                } else {
+                    openSidebar();
+                }
+            });
+
+            overlay.addEventListener('click', closeSidebar);
+
+            /* ─── PAGE NAVIGATION ─── */
+            var pageContents = document.querySelectorAll('.page-content');
+            var navItems = document.querySelectorAll('.nav-item[data-section]');
+            var navLinks = document.querySelectorAll('.nav-item[data-link]');
+            var navActions = document.querySelectorAll('.nav-item[data-action]');
+
+            function showPage(pageId) {
+                for (var i = 0; i < pageContents.length; i++) {
+                    pageContents[i].classList.remove('active');
+                }
+                var target = document.getElementById('page' + pageId.charAt(0).toUpperCase() + pageId.slice(1));
+                if (target) target.classList.add('active');
+            }
+
+            function setActiveNav(navEl) {
+                for (var i = 0; i < navItems.length; i++) {
+                    navItems[i].classList.remove('active');
+                }
+                if (navEl) navEl.classList.add('active');
+            }
+
+            /* Nav items with data-section */
+            for (var i = 0; i < navItems.length; i++) {
+                (function(item) {
+                    item.addEventListener('click', function() {
+                        var section = this.getAttribute('data-section');
+                        setActiveNav(this);
+                        showPage(section);
+                        closeSidebar();
+                    });
+                })(navItems[i]);
+            }
+
+            /* Nav items with data-link (external navigation) */
+            for (var i = 0; i < navLinks.length; i++) {
+                (function(item) {
+                    item.addEventListener('click', function(e) {
+                        var link = this.getAttribute('data-link');
+                        if (link) {
+                            e.preventDefault();
+                            window.location.href = link;
+                        }
+                    });
+                })(navLinks[i]);
+            }
+
+            /* Nav items with data-action */
+            for (var i = 0; i < navActions.length; i++) {
+                (function(item) {
+                    item.addEventListener('click', function() {
+                        var action = this.getAttribute('data-action');
+                        if (action === 'support') {
+                            closeSidebar();
+                            var hs = document.getElementById('helpdeskSection');
+                            if (hs) hs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                    });
+                })(navActions[i]);
+            }
+
+            /* ─── QUICK ACTION CARDS ─── */
+            document.getElementById('boostCard').addEventListener('click', function() {
+                window.location.href = './boostsocial.html';
+            });
+
+            document.getElementById('purchaseCard').addEventListener('click', function() {
+                window.location.href = './purchaselogs.html';
+            });
+
+            document.getElementById('lockerCard').addEventListener('click', function() {
+                showPage('locker');
+                setActiveNav(document.querySelector('.nav-item[data-section="locker"]'));
+            });
+
+            document.getElementById('supportCard').addEventListener('click', function() {
+                var hs = document.getElementById('helpdeskSection');
+                if (hs) hs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+
+            /* ─── LOGS LOCKER: LOAD PURCHASED LOGS ─── */
+            function loadLocker() {
+                var grid = document.getElementById('lockerGrid');
+                if (!grid) return;
+                var user = window.authUser;
+                if (!user || !user.id) return;
+                var client = window.__supabase || window.supabaseClient;
+                if (!client) return;
+
+                client.from('purchases')
+                    .select('*')
+                    .eq('user_id', user.id)
+                    .order('purchased_at', { ascending: false })
+                    .then(function(res) {
+                        if (res.error) throw res.error;
+                        var data = res.data || [];
+                        if (data.length === 0) {
+                            grid.innerHTML = '<div class="locker-empty">No purchased logs found. Your ordered credentials will appear here.</div>';
+                            return;
+                        }
+                        grid.innerHTML = '';
+                        for (var i = 0; i < data.length; i++) {
+                            var p = data[i];
+                            var item = document.createElement('div');
+                            item.className = 'locker-item';
+                            var statusBadge = p.status === 'delivered'
+                                ? '<span style="font-size:0.7rem;color:var(--accent-600);margin-left:0.5rem;">&#x2713; Delivered</span>'
+                                : '<span style="font-size:0.7rem;color:var(--warning-600);margin-left:0.5rem;">' + (p.status || 'Pending') + '</span>';
+                            var html = '<div class="locker-platform">' + (p.title || 'Untitled') + ' ' + statusBadge + '</div>';
+                            if (p.email_credential) {
+                                var emailVal = document.createElement('span');
+                                emailVal.textContent = p.email_credential;
+                                html += '<div class="locker-credential">' +
+                                    '<span class="cred-label">Email</span>' +
+                                    '<span class="cred-value cred-hidden" id="locker-email-' + i + '">' + emailVal.innerHTML + '</span>' +
+                                    '<button class="reveal-btn" data-target="locker-email-' + i + '">Reveal</button>' +
+                                '</div>';
+                            }
+                            if (p.password_credential) {
+                                var passVal = document.createElement('span');
+                                passVal.textContent = p.password_credential;
+                                html += '<div class="locker-credential">' +
+                                    '<span class="cred-label">Password</span>' +
+                                    '<span class="cred-value cred-hidden" id="locker-pass-' + i + '">' + passVal.innerHTML + '</span>' +
+                                    '<button class="reveal-btn" data-target="locker-pass-' + i + '">Reveal</button>' +
+                                '</div>';
+                            }
+                            if (p.additional_details) {
+                                var detVal = document.createElement('span');
+                                detVal.textContent = p.additional_details;
+                                html += '<div class="locker-credential">' +
+                                    '<span class="cred-label">Details</span>' +
+                                    '<span class="cred-value cred-hidden" id="locker-detail-' + i + '">' + detVal.innerHTML + '</span>' +
+                                    '<button class="reveal-btn" data-target="locker-detail-' + i + '">Reveal</button>' +
+                                '</div>';
+                            }
+                            item.innerHTML = html;
+                            grid.appendChild(item);
+                        }
+                    })
+                    .catch(function(err) {
+                        console.error('[Dashboard] Locker fetch error:', err);
+                        grid.innerHTML = '<div class="locker-empty">Failed to load purchased logs.</div>';
+                    });
+            }
+
+            /* ─── LOAD WALLET BALANCE ─── */
+            function loadWalletBalance() {
+                var el = document.getElementById('walletBalance');
+                if (!el) return;
+                var user = window.authUser;
+                if (!user || !user.id) return;
+                var client = window.__supabase || window.supabaseClient;
+                if (!client) return;
+                client.from('profiles')
+                    .select('wallet_balance')
+                    .eq('id', user.id)
+                    .maybeSingle()
+                    .then(function(_a) {
+                        if (_a.error || !_a.data) return;
+                        var bal = parseFloat(_a.data.wallet_balance) || 0;
+                        el.textContent = 'NGN ' + bal.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    });
+            }
+
+            /* ─── LOAD TRANSACTION HISTORY ─── */
+            function loadTransactionHistory() {
+                var body = document.getElementById('historyBody');
+                if (!body) return;
+                var user = window.authUser;
+                if (!user || !user.id) {
+                    body.innerHTML = '<tr><td colspan="4"><div class="history-empty">No transactions yet.</div></td></tr>';
+                    return;
+                }
+                var client = window.__supabase || window.supabaseClient;
+                if (!client) return;
+                body.innerHTML = '<tr><td colspan="4"><div class="history-empty">Loading...</div></td></tr>';
+                client.from('transactions')
+                    .select('*')
+                    .eq('user_id', user.id)
+                    .order('created_at', { ascending: false })
+                    .then(function(_a) {
+                        if (_a.error) {
+                            body.innerHTML = '<tr><td colspan="4"><div class="history-empty">Error loading transactions.</div></td></tr>';
+                            return;
+                        }
+                        if (!_a.data || _a.data.length === 0) {
+                            body.innerHTML = '<tr><td colspan="4"><div class="history-empty">No transactions yet.</div></td></tr>';
+                            return;
+                        }
+                        body.innerHTML = '';
+                        for (var i = 0; i < _a.data.length; i++) {
+                            var t = _a.data[i];
+                            var dateStr = t.created_at ? new Date(t.created_at).toLocaleDateString('en-NG', { year: 'numeric', month: 'short', day: '2-digit' }) : '\u2014';
+                            var amt = parseFloat(t.amount) || 0;
+                            var amtStr = 'NGN ' + amt.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                            var row = document.createElement('tr');
+                            row.innerHTML =
+                                '<td>' + dateStr + '</td>' +
+                                '<td>' + (t.description || 'Wallet Funding') + '</td>' +
+                                '<td>' + amtStr + '</td>' +
+                                '<td><span class="status-badge ' + (t.status || 'pending') + '">' + (t.status || 'pending').toUpperCase() + '</span></td>';
+                            body.appendChild(row);
+                        }
+                    });
+            }
+
+            /* ─── SHOW BANK DETAILS ON METHOD SELECT ─── */
+            document.getElementById('fundMethod').addEventListener('change', function() {
+                var details = document.getElementById('bankDetails');
+                var amount = document.getElementById('fundAmount').value.trim();
+                if (this.value === 'bank_transfer' && amount && parseFloat(amount) >= 100) {
+                    document.getElementById('bankAmountDisplay').textContent = 'NGN ' + parseFloat(amount).toLocaleString('en-NG', { minimumFractionDigits: 2 });
+                    details.classList.add('visible');
+                } else {
+                    details.classList.remove('visible');
+                }
+            });
+
+            document.getElementById('fundAmount').addEventListener('input', function() {
+                var details = document.getElementById('bankDetails');
+                var method = document.getElementById('fundMethod').value;
+                var amount = this.value.trim();
+                if (method === 'bank_transfer' && amount && parseFloat(amount) >= 100) {
+                    document.getElementById('bankAmountDisplay').textContent = 'NGN ' + parseFloat(amount).toLocaleString('en-NG', { minimumFractionDigits: 2 });
+                    details.classList.add('visible');
+                } else {
+                    details.classList.remove('visible');
+                }
+            });
+
+            /* ─── FUND WALLET ─── */
+            document.getElementById('fundBtn').addEventListener('click', function() {
+                var amount = document.getElementById('fundAmount').value.trim();
+                var method = document.getElementById('fundMethod').value;
+
+                if (!amount || parseFloat(amount) < 100) {
+                    alert('Please enter a valid amount (minimum NGN 100).');
+                    return;
+                }
+
+                if (!method) {
+                    alert('Please select a payment method.');
+                    return;
+                }
+
+                if (method !== 'bank_transfer') {
+                    alert('Only Bank Transfer is available at the moment. Please select Bank Transfer.');
+                    return;
+                }
+
+                var user = window.authUser;
+                if (!user || !user.id) {
+                    alert('You must be logged in to fund your wallet.');
+                    return;
+                }
+
+                var client = window.__supabase || window.supabaseClient;
+                if (!client) {
+                    alert('System error. Please refresh the page.');
+                    return;
+                }
+
+                var amt = parseFloat(amount);
+                var bankName = (document.getElementById('bankName').textContent || 'OPAY').replace('---', '');
+                var bankAcct = (document.getElementById('bankAccountNumber').textContent || '0000000000').replace('---', '');
+                var bankHolder = (document.getElementById('bankAccountName').textContent || 'Business Account').replace('---', '');
+                var confirmed = confirm(
+                    'Transfer NGN ' + amt.toLocaleString('en-NG', { minimumFractionDigits: 2 }) +
+                    ' to the following account:\n\n' +
+                    'Bank: ' + bankName + '\n' +
+                    'Account Name: ' + bankHolder + '\n' +
+                    'Account Number: ' + bankAcct + '\n\n' +
+                    'After making the transfer, click OK to submit your request for approval.'
+                );
+
+                if (!confirmed) return;
+
+                var btn = this;
+                btn.disabled = true;
+                btn.textContent = 'Submitting...';
+
+                client.from('transactions').insert({
+                    user_id: user.id,
+                    email: user.email || '',
+                    amount: amt,
+                    description: 'Wallet Funding - Bank Transfer',
+                    status: 'pending',
+                    created_at: new Date().toISOString(),
+                    updated_at: new Date().toISOString()
+                }).then(function(_a) {
+                    if (_a.error) throw _a.error;
+                    alert('Funding request submitted! Awaiting admin approval once your payment is confirmed.');
+                    document.getElementById('fundAmount').value = '';
+                    document.getElementById('fundMethod').value = '';
+                    document.getElementById('bankDetails').classList.remove('visible');
+                    loadTransactionHistory();
+                    btn.disabled = false;
+                    btn.textContent = 'Fund Wallet';
+                }).catch(function(err) {
+                    alert('Error: ' + (err.message || 'Failed to submit funding request.'));
+                    btn.disabled = false;
+                    btn.textContent = 'Fund Wallet';
+                });
+            });
+
+            /* ─── LOG OUT ─── */
+            function performLogout() {
+                if (window.__supabase && typeof window.__supabase.auth.signOut === 'function') {
+                    window.__supabase.auth.signOut().catch(function(){});
+                }
+                window.userSession = null;
+                window.authUser = null;
+                window.sessionUser = null;
+                window.location.href = './index.html';
+            }
+
+            document.getElementById('logoutBtn').addEventListener('click', performLogout);
+            var logoutMobile = document.getElementById('logoutBtnMobile');
+            if (logoutMobile) {
+                logoutMobile.addEventListener('click', performLogout);
+            }
+
+            /* ─── LOAD BANK CONFIG FROM SYSTEM_CONFIG ─── */
+            function loadBankConfig() {
+                var client = window.__supabase || window.supabaseClient;
+                if (!client) return;
+                client.from('system_config').select('*').limit(1).maybeSingle().then(function(res) {
+                    if (res.data) {
+                        if (res.data.bank_name) document.getElementById('bankName').textContent = res.data.bank_name;
+                        if (res.data.account_number) document.getElementById('bankAccountNumber').textContent = res.data.account_number;
+                        if (res.data.account_holder_name) document.getElementById('bankAccountName').textContent = res.data.account_holder_name;
+                    }
+                }).catch(function() {});
+            }
+
+            /* ─── LOAD DATA ON PAGE LOAD (waits for session) ─── */
+            (function() {
+                function tryLoad() {
+                    if (window.authUser && window.authUser.id) {
+                        loadWalletBalance();
+                        loadTransactionHistory();
+                        loadLocker();
+                        loadBankConfig();
+                    } else {
+                        setTimeout(tryLoad, 200);
+                    }
+                }
+                tryLoad();
+
+                /* Reload locker whenever the locker page is shown */
+                var lockerCard = document.getElementById('lockerCard');
+                if (lockerCard) {
+                    lockerCard.addEventListener('click', function() {
+                        setTimeout(loadLocker, 100);
+                    });
+                }
+                var lockerNav = document.querySelector('.nav-item[data-section="locker"]');
+                if (lockerNav) {
+                    lockerNav.addEventListener('click', function() {
+                        setTimeout(loadLocker, 100);
+                    });
+                }
+            })();
+
+            /* ─── AUTO-REFRESH BALANCE EVERY 15 SECONDS ─── */
+            setInterval(function() {
+                if (window.authUser && window.authUser.id) {
+                    loadWalletBalance();
+                }
+            }, 15000);
+
+            /* ─── SUBMIT TICKET ─── */
+            document.getElementById('submitTicketBtn').addEventListener('click', function() {
+                var textarea = document.getElementById('ticketText');
+                var message = textarea.value.trim();
+
+                if (!message) {
+                    alert('Please describe your issue before submitting.');
+                    return;
+                }
+
+                var btn = this;
+                btn.disabled = true;
+                btn.textContent = 'Submitting...';
+
+                if (window.appHandlers && typeof window.appHandlers.submitTicket === 'function') {
+                    window.appHandlers.submitTicket(message).then(function() {
+                        textarea.value = '';
+                        btn.textContent = 'Submit Ticket';
+                        btn.disabled = false;
+                    }).catch(function() {
+                        btn.textContent = 'Submit Ticket';
+                        btn.disabled = false;
+                    });
+                } else {
+                    console.log('[HLM] Ticket submitted:', { message: message });
+                    setTimeout(function() {
+                        textarea.value = '';
+                        btn.textContent = 'Submit Ticket';
+                        btn.disabled = false;
+                        alert('Ticket submitted. Wire processing in app.js via window.appHandlers.submitTicket.');
+                    }, 1200);
+                }
+            });
+
+        })();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Locker | Honorable Logs Marketplace</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        font-size: 16px;
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family:
+          "Inter",
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        background: #000000;
+        color: #ffffff;
+        line-height: 1.6;
+        min-height: 100vh;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :root {
+        --black-solid: #000000;
+        --black-soft: #050505;
+        --charcoal-panel: #111111;
+        --charcoal-elevated: #1a1a1a;
+        --gold-primary: #d4af37;
+        --gold-bright: #ffd700;
+        --gold-soft: #e5d3b3;
+        --gold-muted: #b8962e;
+        --white-pure: #ffffff;
+        --text-soft: #bbbbbb;
+        --text-muted: #888888;
+        --border-subtle: #2a2a2a;
+        --border-gold: rgba(212, 175, 55, 0.3);
+        --shadow-gold: 0 0 20px rgba(212, 175, 55, 0.1);
+        --radius-sm: 0.375rem;
+        --radius-md: 0.5rem;
+        --radius-lg: 0.75rem;
+        --radius-xl: 1rem;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+        --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+        --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      /* ── NAVBAR ── */
+      .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: rgba(5, 5, 5, 0.95);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border-subtle);
+        height: 4rem;
+      }
+      .navbar-inner {
+        max-width: 80rem;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      @media (max-width: 640px) {
+        .navbar-inner {
+          padding: 0 1rem;
+        }
+      }
+      .navbar-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .nav-back-btn {
+        background: transparent;
+        border: 1px solid var(--border-subtle);
+        color: var(--text-soft);
+        font-family: inherit;
+        font-size: 0.875rem;
+        font-weight: 500;
+        padding: 0.375rem 1rem;
+        border-radius: var(--radius-lg);
+        cursor: pointer;
+        transition:
+          background 0.15s,
+          color 0.15s;
+      }
+      .nav-back-btn:hover {
+        background: var(--charcoal-elevated);
+        color: var(--white-pure);
+      }
+      .navbar-links {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+      }
+      @media (max-width: 640px) {
+        .navbar-links {
+          gap: 0.75rem;
+        }
+      }
+      .nav-link {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-soft);
+        transition: color 0.15s;
+        white-space: nowrap;
+      }
+      .nav-link:hover {
+        color: var(--gold-primary);
+      }
+      .btn-logout {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-soft);
+        background: transparent;
+        border: 1px solid var(--border-subtle);
+        padding: 0.375rem 1rem;
+        border-radius: var(--radius-lg);
+        cursor: pointer;
+        font-family: inherit;
+        transition:
+          background 0.15s,
+          color 0.15s;
+        white-space: nowrap;
+      }
+      .btn-logout:hover {
+        background: var(--charcoal-elevated);
+        color: var(--white-pure);
+      }
+
+      /* ── MAIN LAYOUT ── */
+      .main-wrapper {
+        max-width: 80rem;
+        margin: 0 auto;
+        padding: 2rem 1.5rem 4rem;
+      }
+      @media (max-width: 640px) {
+        .main-wrapper {
+          padding: 1.25rem 1rem 3rem;
+        }
+      }
+
+      .page-header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-bottom: 1.75rem;
+      }
+      @media (min-width: 640px) {
+        .page-header {
+          flex-direction: row;
+          align-items: flex-end;
+          justify-content: space-between;
+        }
+      }
+      .page-title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--white-pure);
+      }
+      @media (max-width: 480px) {
+        .page-title {
+          font-size: 1.25rem;
+        }
+      }
+      .page-subtitle {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+      }
+
+      /* ── LOADING ── */
+      .loading-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 5rem 1rem;
+      }
+      .loading-spinner {
+        width: 3rem;
+        height: 3rem;
+        border: 4px solid var(--border-subtle);
+        border-top-color: var(--gold-primary);
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .loading-text {
+        margin-top: 1rem;
+        font-size: 0.9375rem;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      /* ── EMPTY STATE ── */
+      .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 5rem 1rem;
+        text-align: center;
+      }
+      .empty-state .empty-icon {
+        font-size: 3.5rem;
+        margin-bottom: 1rem;
+        opacity: 0.6;
+      }
+      .empty-state .empty-title {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: var(--white-pure);
+        margin-bottom: 0.375rem;
+      }
+      .empty-state .empty-text {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        max-width: 28rem;
+      }
+      .empty-state .empty-btn {
+        margin-top: 1.25rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.625rem 1.5rem;
+        font-family: inherit;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #000;
+        background: var(--gold-primary);
+        border: none;
+        border-radius: var(--radius-lg);
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .empty-state .empty-btn:hover {
+        background: var(--gold-bright);
+      }
+
+      /* ── ERROR STATE ── */
+      .error-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 5rem 1rem;
+        text-align: center;
+      }
+      .error-state .error-icon {
+        font-size: 3rem;
+        margin-bottom: 0.75rem;
+      }
+      .error-state .error-title {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: #f87171;
+        margin-bottom: 0.375rem;
+      }
+      .error-state .error-text {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        max-width: 28rem;
+      }
+      .error-state .error-btn {
+        margin-top: 1.25rem;
+        padding: 0.5rem 1.25rem;
+        font-family: inherit;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: #fff;
+        background: #dc2626;
+        border: none;
+        border-radius: var(--radius-lg);
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .error-state .error-btn:hover {
+        background: #b91c1c;
+      }
+
+      /* ── PURCHASE CARDS ── */
+      .purchases-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
+        gap: 1.25rem;
+      }
+      @media (max-width: 480px) {
+        .purchases-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .purchase-card {
+        background: var(--charcoal-panel);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+      .purchase-card:hover {
+        border-color: var(--border-gold);
+        box-shadow: var(--shadow-gold);
+      }
+
+      .purchase-card-header {
+        padding: 1.25rem 1.25rem 0.75rem;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+      .purchase-card-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--white-pure);
+        line-height: 1.35;
+        flex: 1;
+      }
+      .purchase-card-badge {
+        display: inline-block;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 0.1875rem 0.625rem;
+        border-radius: 9999px;
+        flex-shrink: 0;
+        margin-top: 0.125rem;
+      }
+      .badge-delivered {
+        background: rgba(16, 185, 129, 0.15);
+        color: #34d399;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+      }
+      .badge-pending {
+        background: rgba(245, 158, 11, 0.15);
+        color: #fbbf24;
+        border: 1px solid rgba(245, 158, 11, 0.3);
+      }
+
+      .purchase-card-meta {
+        padding: 0 1.25rem 1rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+        font-size: 0.8125rem;
+      }
+      .purchase-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        color: var(--text-muted);
+      }
+      .purchase-meta-item .meta-label {
+        color: var(--text-muted);
+      }
+      .purchase-meta-item .meta-value {
+        color: var(--text-soft);
+        font-weight: 500;
+      }
+      .purchase-meta-item .meta-value.gold {
+        color: var(--gold-primary);
+      }
+
+      .purchase-card-divider {
+        height: 1px;
+        background: var(--border-subtle);
+        margin: 0 1.25rem;
+      }
+
+      .purchase-card-credentials {
+        padding: 1rem 1.25rem 1.25rem;
+      }
+      .credentials-title {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--gold-primary);
+        margin-bottom: 0.75rem;
+      }
+      .credential-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.625rem;
+        background: var(--black-solid);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        margin-bottom: 0.5rem;
+      }
+      .credential-row:last-child {
+        margin-bottom: 0;
+      }
+      .credential-label {
+        font-size: 0.6875rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+        min-width: 3.5rem;
+        flex-shrink: 0;
+      }
+      .credential-value {
+        flex: 1;
+        font-size: 0.8125rem;
+        color: var(--white-pure);
+        font-family: "Courier New", monospace;
+        word-break: break-all;
+        min-width: 0;
+      }
+      .credential-value.blurred {
+        color: transparent;
+        text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+        user-select: none;
+      }
+      .credential-copy-btn {
+        flex-shrink: 0;
+        background: transparent;
+        border: 1px solid var(--border-subtle);
+        color: var(--text-soft);
+        font-size: 0.75rem;
+        padding: 0.25rem 0.625rem;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        font-family: inherit;
+        transition:
+          background 0.15s,
+          color 0.15s,
+          border-color 0.15s;
+        white-space: nowrap;
+      }
+      .credential-copy-btn:hover {
+        background: var(--charcoal-elevated);
+        color: var(--gold-primary);
+        border-color: var(--border-gold);
+      }
+      .credential-copy-btn.copied {
+        background: rgba(16, 185, 129, 0.15);
+        color: #34d399;
+        border-color: rgba(16, 185, 129, 0.3);
+      }
+      .credential-reveal-btn {
+        flex-shrink: 0;
+        background: transparent;
+        border: 1px solid var(--border-gold);
+        color: var(--gold-primary);
+        font-size: 0.7rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        font-family: inherit;
+        transition: background 0.15s;
+        white-space: nowrap;
+      }
+      .credential-reveal-btn:hover {
+        background: rgba(212, 175, 55, 0.1);
+      }
+
+      .no-credentials {
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+        font-style: italic;
+        padding: 0.5rem 0;
+      }
+
+      /* ── TOAST ── */
+      #toast-container {
+        position: fixed;
+        top: 1rem;
+        right: 1rem;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        pointer-events: none;
+      }
+      .toast {
+        padding: 0.75rem 1.25rem;
+        border-radius: var(--radius-md);
+        color: #fff;
+        font-weight: 500;
+        box-shadow: var(--shadow-lg);
+        animation: toastIn 0.3s ease-out;
+        max-width: 24rem;
+        word-break: break-word;
+        pointer-events: auto;
+      }
+      .toast-success {
+        background: #059669;
+      }
+      .toast-error {
+        background: #dc2626;
+      }
+      .toast-info {
+        background: #d4af37;
+      }
+      @keyframes toastIn {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .purchases-grid {
+          grid-template-columns: 1fr;
+        }
+        .purchase-card-header {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ════ NAVIGATION ════ -->
+    <nav class="navbar">
+      <div class="navbar-inner">
+        <div class="navbar-brand">
+          <button id="backBtn" class="nav-back-btn">&#x2190; Back</button>
+        </div>
+        <div class="navbar-links">
+          <a href="./dashboard.html" class="nav-link">Dashboard</a>
+          <button class="btn-logout" id="logoutBtn">Logout</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ════ MAIN CONTENT ════ -->
+    <main class="main-wrapper">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">&#x1F510; My Purchased Logs</h1>
+          <p class="page-subtitle">
+            View and access credentials for logs you have purchased
+          </p>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="loadingContainer" class="loading-container">
+        <div class="loading-spinner"></div>
+        <p class="loading-text">Loading your purchased logs...</p>
+      </div>
+
+      <!-- Error State -->
+      <div id="errorContainer" class="error-state hidden">
+        <div class="error-icon">&#x26A0;</div>
+        <div class="error-title">Something went wrong</div>
+        <div class="error-text" id="errorMessage">
+          An unexpected error occurred. Please try again.
+        </div>
+        <button class="error-btn" id="retryBtn">Retry</button>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyContainer" class="empty-state hidden">
+        <div class="empty-icon">&#x1F6D2;</div>
+        <div class="empty-title">No purchased logs found</div>
+        <div class="empty-text">
+          You haven't purchased any logs yet. Browse the marketplace and
+          purchase your first log to see it here.
+        </div>
+        <button class="empty-btn" id="browseBtn">&#x1F50D; Browse Logs</button>
+      </div>
+
+      <!-- Purchases Grid -->
+      <div id="purchasesGrid" class="purchases-grid hidden"></div>
+    </main>
+
+    <div id="toast-container"></div>
+
+    <script src="./app.js"></script>
+    <script>
+      (function () {
+        "use strict";
+
+        /* ─── DOM REFS ─── */
+        var $ = function (s) {
+          return document.querySelector(s);
+        };
+
+        var loadingContainer = $("#loadingContainer");
+        var errorContainer = $("#errorContainer");
+        var errorMessage = $("#errorMessage");
+        var emptyContainer = $("#emptyContainer");
+        var purchasesGrid = $("#purchasesGrid");
+        var retryBtn = $("#retryBtn");
+        var browseBtn = $("#browseBtn");
+        var backBtn = $("#backBtn");
+        var logoutBtn = $("#logoutBtn");
+
+        /* ─── TOAST ─── */
+        function showToast(msg, type) {
+          var c = document.getElementById("toast-container");
+          if (!c) return;
+          var e = document.createElement("div");
+          e.className = "toast toast-" + (type || "success");
+          e.textContent = msg;
+          c.appendChild(e);
+          setTimeout(function () {
+            e.style.opacity = "0";
+            e.style.transition = "opacity 0.3s";
+            setTimeout(function () {
+              if (e.parentNode) e.remove();
+            }, 300);
+          }, 4000);
+        }
+
+        /* ─── UI HELPERS ─── */
+        function showLoading(show) {
+          loadingContainer.classList.toggle("hidden", !show);
+        }
+
+        function showError(msg) {
+          errorContainer.classList.remove("hidden");
+          errorMessage.textContent =
+            msg || "An unexpected error occurred. Please try again.";
+          loadingContainer.classList.add("hidden");
+          emptyContainer.classList.add("hidden");
+          purchasesGrid.classList.add("hidden");
+        }
+
+        function showEmpty() {
+          emptyContainer.classList.remove("hidden");
+          loadingContainer.classList.add("hidden");
+          errorContainer.classList.add("hidden");
+          purchasesGrid.classList.add("hidden");
+        }
+
+        function showPurchases() {
+          purchasesGrid.classList.remove("hidden");
+          loadingContainer.classList.add("hidden");
+          errorContainer.classList.add("hidden");
+          emptyContainer.classList.add("hidden");
+        }
+
+        /* ─── FORMAT DATE ─── */
+        function formatDate(dateStr) {
+          try {
+            var d = new Date(dateStr);
+            if (isNaN(d.getTime())) return dateStr;
+            return d.toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "short",
+              day: "2-digit",
+            });
+          } catch (e) {
+            return dateStr;
+          }
+        }
+
+        /* ─── ESCAPE HTML ─── */
+        function escapeHtml(str) {
+          var div = document.createElement("div");
+          div.appendChild(document.createTextNode(str));
+          return div.innerHTML;
+        }
+
+        /* ─── COPY TO CLIPBOARD ─── */
+        function copyToClipboard(text, btn) {
+          if (!text) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard
+              .writeText(text)
+              .then(function () {
+                btn.textContent = "Copied!";
+                btn.classList.add("copied");
+                setTimeout(function () {
+                  btn.textContent = "Copy";
+                  btn.classList.remove("copied");
+                }, 2000);
+              })
+              .catch(function () {
+                fallbackCopy(text, btn);
+              });
+          } else {
+            fallbackCopy(text, btn);
+          }
+        }
+
+        function fallbackCopy(text, btn) {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+            btn.textContent = "Copied!";
+            btn.classList.add("copied");
+            setTimeout(function () {
+              btn.textContent = "Copy";
+              btn.classList.remove("copied");
+            }, 2000);
+          } catch (e) {
+            showToast("Failed to copy", "error");
+          }
+          document.body.removeChild(ta);
+        }
+
+        /* ─── RENDER PURCHASE CARD ─── */
+        function createPurchaseCard(purchase) {
+          var card = document.createElement("div");
+          card.className = "purchase-card";
+          card.setAttribute("data-id", purchase.id);
+
+          var statusBadge =
+            purchase.status === "delivered"
+              ? '<span class="purchase-card-badge badge-delivered">Delivered</span>'
+              : '<span class="purchase-card-badge badge-pending">' +
+                escapeHtml(purchase.status || "Pending") +
+                "</span>";
+
+          var formattedPrice =
+            "NGN " +
+            (parseFloat(purchase.price) || 0).toLocaleString("en-NG", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            });
+          var formattedDate = formatDate(
+            purchase.purchased_at || purchase.created_at,
+          );
+
+          card.innerHTML =
+            '<div class="purchase-card-header">' +
+            '<div class="purchase-card-title">' +
+            escapeHtml(purchase.title || "Untitled Log") +
+            "</div>" +
+            statusBadge +
+            "</div>" +
+            '<div class="purchase-card-meta">' +
+            '<div class="purchase-meta-item">' +
+            '<span class="meta-label">Category:</span>' +
+            '<span class="meta-value gold">' +
+            escapeHtml(purchase.category || "Uncategorized") +
+            "</span>" +
+            "</div>" +
+            '<div class="purchase-meta-item">' +
+            '<span class="meta-label">Price:</span>' +
+            '<span class="meta-value">' +
+            formattedPrice +
+            "</span>" +
+            "</div>" +
+            '<div class="purchase-meta-item">' +
+            '<span class="meta-label">Purchased:</span>' +
+            '<span class="meta-value">' +
+            formattedDate +
+            "</span>" +
+            "</div>" +
+            "</div>";
+
+          if (
+            purchase.status === "delivered" &&
+            (purchase.email_credential ||
+              purchase.password_credential ||
+              purchase.additional_details)
+          ) {
+            var credHtml =
+              '<div class="purchase-card-divider"></div><div class="purchase-card-credentials">' +
+              '<div class="credentials-title">&#x1F511; Account Credentials</div>';
+
+            if (purchase.email_credential) {
+              var emailId = "cred-email-" + purchase.id;
+              credHtml +=
+                '<div class="credential-row">' +
+                '<span class="credential-label">Email</span>' +
+                '<span class="credential-value" id="' +
+                emailId +
+                '">' +
+                escapeHtml(purchase.email_credential) +
+                "</span>" +
+                '<button class="credential-copy-btn" data-target="' +
+                emailId +
+                '">Copy</button>' +
+                "</div>";
+            }
+
+            if (purchase.password_credential) {
+              var passId = "cred-pass-" + purchase.id;
+              credHtml +=
+                '<div class="credential-row">' +
+                '<span class="credential-label">Password</span>' +
+                '<span class="credential-value blurred" id="' +
+                passId +
+                '">' +
+                escapeHtml(purchase.password_credential) +
+                "</span>" +
+                '<button class="credential-reveal-btn" data-target="' +
+                passId +
+                '">Reveal</button>' +
+                '<button class="credential-copy-btn" data-target="' +
+                passId +
+                '">Copy</button>' +
+                "</div>";
+            }
+
+            if (purchase.additional_details) {
+              var detailsId = "cred-details-" + purchase.id;
+              var detailsText =
+                typeof purchase.additional_details === "object"
+                  ? JSON.stringify(purchase.additional_details, null, 2)
+                  : purchase.additional_details;
+              credHtml +=
+                '<div class="credential-row" style="align-items:flex-start">' +
+                '<span class="credential-label" style="margin-top:0.125rem">Details</span>' +
+                '<span class="credential-value" id="' +
+                detailsId +
+                '" style="white-space:pre-wrap;font-size:0.75rem">' +
+                escapeHtml(detailsText) +
+                "</span>" +
+                '<button class="credential-copy-btn" data-target="' +
+                detailsId +
+                '" style="margin-top:0.125rem">Copy</button>' +
+                "</div>";
+            }
+
+            credHtml += "</div>";
+            card.innerHTML += credHtml;
+          } else if (purchase.status === "delivered") {
+            card.innerHTML +=
+              '<div class="purchase-card-divider"></div>' +
+              '<div class="purchase-card-credentials">' +
+              '<div class="no-credentials">No credentials available for this purchase.</div>' +
+              "</div>";
+          }
+
+          return card;
+        }
+
+        /* ─── FETCH PURCHASES ─── */
+        function fetchPurchases(authUser) {
+          showLoading(true);
+
+          var userId = authUser.id;
+
+          (window.__supabase || window.supabaseClient)
+            .from("purchases")
+            .select("*")
+            .eq("user_id", userId)
+            .order("purchased_at", { ascending: false })
+            .then(function (res) {
+              if (res.error) throw res.error;
+
+              var data = res.data || [];
+
+              if (data.length === 0) {
+                showLoading(false);
+                showEmpty();
+                return;
+              }
+
+              purchasesGrid.innerHTML = "";
+              for (var i = 0; i < data.length; i++) {
+                purchasesGrid.appendChild(createPurchaseCard(data[i]));
+              }
+              showPurchases();
+            })
+            .catch(function (err) {
+              console.error("[Locker] Fetch error:", err);
+              showLoading(false);
+              showError(err.message || "Failed to load your purchases.");
+            });
+        }
+
+        /* ─── EVENT DELEGATION ─── */
+        document.addEventListener("click", function (e) {
+          /* Copy button */
+          var copyBtn = e.target.closest(".credential-copy-btn");
+          if (copyBtn) {
+            var targetId = copyBtn.getAttribute("data-target");
+            var targetEl = document.getElementById(targetId);
+            if (targetEl) {
+              copyToClipboard(targetEl.textContent, copyBtn);
+            }
+            return;
+          }
+
+          /* Reveal button */
+          var revealBtn = e.target.closest(".credential-reveal-btn");
+          if (revealBtn) {
+            var targetId2 = revealBtn.getAttribute("data-target");
+            var targetEl2 = document.getElementById(targetId2);
+            if (targetEl2 && targetEl2.classList.contains("blurred")) {
+              targetEl2.classList.remove("blurred");
+              revealBtn.textContent = "Hide";
+            } else if (targetEl2) {
+              targetEl2.classList.add("blurred");
+              revealBtn.textContent = "Reveal";
+            }
+            return;
+          }
+        });
+
+        /* ─── EVENT LISTENERS ─── */
+        retryBtn.addEventListener("click", function () {
+          errorContainer.classList.add("hidden");
+          initLocker();
+        });
+
+        browseBtn.addEventListener("click", function () {
+          window.location.href = "./purchaselogs.html";
+        });
+
+        backBtn.addEventListener("click", function () {
+          window.history.back();
+        });
+
+        logoutBtn.addEventListener("click", function () {
+          var sb = window.__supabase || window.supabaseClient;
+          if (sb && typeof sb.auth.signOut === "function") {
+            sb.auth.signOut().catch(function () {});
+          }
+          window.location.href = "./index.html";
+        });
+
+        /* ─── INIT LOCKER ─── */
+        function initLocker() {
+          var sb = window.__supabase || window.supabaseClient;
+          if (!sb) {
+            showError("System connection failed. Please refresh the page.");
+            return;
+          }
+
+          sb.auth
+            .getSession()
+            .then(function (result) {
+              if (result.error) {
+                showError("Authentication error. Please log in again.");
+                return;
+              }
+
+              var session = result.data.session;
+              if (!session || !session.user) {
+                window.location.href = "./index.html";
+                return;
+              }
+
+              window.userSession = session;
+              window.authUser = session.user;
+              window.sessionUser = session.user;
+
+              fetchPurchases(session.user);
+            })
+            .catch(function (err) {
+              console.error("[Locker] Session error:", err);
+              showError("Failed to verify your session. Please log in again.");
+            });
+        }
+
+        initLocker();
+      })();
+    </script>
+  </body>
+</html>

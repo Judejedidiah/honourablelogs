@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Social Media Boost | Honorable Logs Marketplace</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #000000;
+      color: #ffffff;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    :root {
+      --black-solid: #000000;
+      --black-soft: #050505;
+      --charcoal-panel: #111111;
+      --charcoal-elevated: #1A1A1A;
+      --gold-primary: #D4AF37;
+      --gold-bright: #FFD700;
+      --gold-soft: #E5D3B3;
+      --gold-muted: #B8962E;
+      --white-pure: #FFFFFF;
+      --text-soft: #BBBBBB;
+      --text-muted: #888888;
+      --danger: #ef4444;
+      --border-subtle: #2A2A2A;
+      --border-gold: rgba(212, 175, 55, 0.3);
+      --shadow-gold: 0 0 20px rgba(212, 175, 55, 0.1);
+      --radius-sm: 0.375rem;
+      --radius-md: 0.5rem;
+      --radius-lg: 0.75rem;
+      --radius-xl: 1rem;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.4);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.4);
+    }
+
+    .hidden { display: none !important; }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(5, 5, 5, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      height: 4rem;
+    }
+    .navbar-inner {
+      max-width: 80rem;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    @media (max-width: 640px) { .navbar-inner { padding: 0 1rem; } }
+    .navbar-brand { display: flex; align-items: center; gap: 0.75rem; }
+    .nav-back-btn {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-soft);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 0.375rem 1rem;
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-back-btn:hover { background: var(--charcoal-elevated); color: var(--white-pure); }
+    .navbar-links { display: flex; align-items: center; gap: 1.5rem; }
+    @media (max-width: 640px) { .navbar-links { gap: 0.75rem; } }
+    .nav-link {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-soft);
+      transition: color 0.15s;
+      white-space: nowrap;
+    }
+    .nav-link:hover { color: var(--gold-primary); }
+    .btn-logout {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-soft);
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      padding: 0.375rem 1rem;
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .btn-logout:hover { background: var(--charcoal-elevated); color: var(--white-pure); }
+
+    /* ── PAGE LAYOUT ── */
+    .page-wrap {
+      max-width: 80rem;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+    @media (max-width: 640px) { .page-wrap { padding: 1.25rem 1rem 3rem; } }
+
+    .page-header { margin-bottom: 2rem; }
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--white-pure);
+      margin-bottom: 0.375rem;
+    }
+    @media (max-width: 480px) { .page-title { font-size: 1.25rem; } }
+    .page-subtitle {
+      font-size: 0.9375rem;
+      color: var(--text-muted);
+      max-width: 36rem;
+    }
+
+    /* ── FORM CARD ── */
+    .form-card {
+      max-width: 36rem;
+      margin: 0 auto;
+      background: var(--charcoal-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      padding: 2rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-card:hover {
+      border-color: var(--border-gold);
+      box-shadow: var(--shadow-gold);
+    }
+    @media (max-width: 480px) { .form-card { padding: 1.25rem; } }
+
+    .form-card-icon {
+      text-align: center;
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .form-card h2 {
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--white-pure);
+      margin-bottom: 0.25rem;
+    }
+    .form-card .form-desc {
+      text-align: center;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 1.75rem;
+    }
+
+    /* ── FORM ELEMENTS ── */
+    .form-group { margin-bottom: 1.25rem; }
+    .form-label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      margin-bottom: 0.375rem;
+      letter-spacing: 0.02em;
+    }
+    .form-label .required {
+      color: var(--danger);
+      margin-left: 0.125rem;
+    }
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      padding: 0.75rem 0.875rem;
+      background: var(--black-solid);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      font-family: inherit;
+      font-size: 0.875rem;
+      color: var(--white-pure);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      border-color: var(--gold-muted);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.12);
+      background: var(--charcoal-panel);
+    }
+    .form-input::placeholder,
+    .form-textarea::placeholder { color: #555; }
+    .form-input.error,
+    .form-select.error,
+    .form-textarea.error {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+    }
+    .form-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888888' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.875rem center;
+      padding-right: 2.5rem;
+      cursor: pointer;
+    }
+    .form-select option { background: var(--charcoal-panel); color: var(--white-pure); }
+    .form-textarea { resize: vertical; min-height: 6rem; }
+    .field-error {
+      font-size: 0.75rem;
+      color: var(--danger);
+      margin-top: 0.25rem;
+      display: none;
+    }
+    .field-error.visible { display: block; }
+
+    /* ── INPUT ICON WRAPPER ── */
+    .input-wrap { position: relative; }
+    .input-wrap .input-icon {
+      position: absolute;
+      left: 0.875rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .input-wrap .form-input { padding-left: 2.5rem; }
+
+    /* ── SUBMIT BUTTON ── */
+    .btn-submit {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.625rem;
+      padding: 0.8125rem 1.5rem;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: #000;
+      background: var(--gold-primary);
+      border: none;
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+      margin-top: 0.5rem;
+      letter-spacing: 0.02em;
+    }
+    .btn-submit:hover:not(:disabled) {
+      background: var(--gold-bright);
+      box-shadow: var(--shadow-gold);
+    }
+    .btn-submit:active:not(:disabled) { transform: scale(0.98); }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-submit .spinner {
+      display: none;
+      width: 1.125rem;
+      height: 1.125rem;
+      border: 2px solid rgba(0,0,0,0.25);
+      border-top-color: #000;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+    .btn-submit.loading .spinner { display: inline-block; }
+    .btn-submit.loading .btn-text { display: none; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── SUCCESS STATE ── */
+    .success-state {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 1rem;
+      text-align: center;
+      animation: fadeIn 0.4s ease-out;
+    }
+    .success-state.visible { display: flex; }
+    .success-state .success-icon {
+      font-size: 3.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .success-state .success-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--white-pure);
+      margin-bottom: 0.375rem;
+    }
+    .success-state .success-text {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      max-width: 24rem;
+      margin-bottom: 1.5rem;
+    }
+    .success-state .btn-new-request {
+      padding: 0.625rem 1.5rem;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #000;
+      background: var(--gold-primary);
+      border: none;
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .success-state .btn-new-request:hover { background: var(--gold-bright); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── TOAST ── */
+    #toast-container {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      pointer-events: none;
+    }
+    .toast {
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--radius-md);
+      color: #fff;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      animation: slideIn 0.3s ease-out;
+      max-width: 24rem;
+      word-break: break-word;
+      pointer-events: auto;
+    }
+    .toast-success { background: #059669; }
+    .toast-error { background: #dc2626; }
+    .toast-info { background: #D4AF37; }
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    @media (max-width: 480px) {
+      .form-card { padding: 1.25rem; }
+      .page-title { font-size: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ════ NAVIGATION ════ -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <div class="navbar-brand">
+        <button id="backBtn" class="nav-back-btn">&#x2190; Back</button>
+      </div>
+      <div class="navbar-links">
+        <a href="./dashboard.html" class="nav-link">Dashboard</a>
+        <button class="btn-logout" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ════ MAIN CONTENT ════ -->
+  <main class="page-wrap">
+    <div class="page-header">
+      <h1 class="page-title">&#x26A1; Social Media Boost</h1>
+      <p class="page-subtitle">Submit your social media account details to request engagement boosting.</p>
+    </div>
+
+    <div class="form-card" id="formCard">
+      <div class="form-card-icon">&#x1F4C8;</div>
+      <h2>Request a Boost</h2>
+      <p class="form-desc">Fill in the details below and we will process your request.</p>
+
+      <!-- Form -->
+      <form id="boostForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="accountUrl">Account URL <span class="required">*</span></label>
+          <div class="input-wrap">
+            <span class="input-icon">&#x1F517;</span>
+            <input type="url" id="accountUrl" class="form-input" placeholder="Enter your social media profile or post URL" required autocomplete="off">
+          </div>
+          <div class="field-error" id="accountUrlError">Please enter a valid URL.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="socialMedia">Social Media Name <span class="required">*</span></label>
+          <select id="socialMedia" class="form-select" required>
+            <option value="">-- Select Platform --</option>
+            <option value="Facebook">Facebook</option>
+            <option value="Instagram">Instagram</option>
+            <option value="TikTok">TikTok</option>
+            <option value="YouTube">YouTube</option>
+            <option value="X (Twitter)">X (Twitter)</option>
+            <option value="Telegram">Telegram</option>
+            <option value="Snapchat">Snapchat</option>
+            <option value="LinkedIn">LinkedIn</option>
+            <option value="Threads">Threads</option>
+            <option value="Pinterest">Pinterest</option>
+            <option value="Other">Other</option>
+          </select>
+          <div class="field-error" id="socialMediaError">Please select a social media platform.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="likesAmount">Likes Amount</label>
+          <div class="input-wrap">
+            <span class="input-icon">&#x2764;</span>
+            <input type="number" id="likesAmount" class="form-input" placeholder="Enter desired likes" min="0" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="followersAmount">Followers Amount</label>
+          <div class="input-wrap">
+            <span class="input-icon">&#x1F465;</span>
+            <input type="number" id="followersAmount" class="form-input" placeholder="Enter desired followers" min="0" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="additionalNotes">Additional Notes</label>
+          <textarea id="additionalNotes" class="form-textarea" placeholder="Add any extra information or instructions" rows="4"></textarea>
+        </div>
+
+        <button type="submit" class="btn-submit" id="submitBtn">
+          <span class="btn-text">Submit Request</span>
+          <span class="spinner"></span>
+        </button>
+      </form>
+
+      <!-- Success State -->
+      <div class="success-state" id="successState">
+        <div class="success-icon">&#x2705;</div>
+        <div class="success-title">Request Submitted!</div>
+        <div class="success-text">Your social media boost request has been received and is pending review. We will process it shortly.</div>
+        <button class="btn-new-request" id="newRequestBtn">&#x1F504; Submit Another Request</button>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast-container"></div>
+
+    <script src="./app.js"></script>
+    <script>
+    (function () {
+      'use strict';
+
+      /* ─── DOM REFS ─── */
+      var $ = function (s) { return document.querySelector(s); };
+
+      var form = $('#boostForm');
+      var formCard = $('#formCard');
+      var submitBtn = $('#submitBtn');
+      var successState = $('#successState');
+      var accountUrl = $('#accountUrl');
+      var socialMedia = $('#socialMedia');
+      var likesAmount = $('#likesAmount');
+      var followersAmount = $('#followersAmount');
+      var additionalNotes = $('#additionalNotes');
+      var accountUrlError = $('#accountUrlError');
+      var socialMediaError = $('#socialMediaError');
+
+      /* ─── TOAST ─── */
+      function showToast(msg, type) {
+        var c = document.getElementById('toast-container');
+        if (!c) return;
+        var e = document.createElement('div');
+        e.className = 'toast toast-' + (type || 'success');
+        e.textContent = msg;
+        c.appendChild(e);
+        setTimeout(function () {
+          e.style.opacity = '0';
+          e.style.transition = 'opacity 0.3s';
+          setTimeout(function () { if (e.parentNode) e.remove(); }, 300);
+        }, 4000);
+      }
+
+      /* ─── VALIDATION ─── */
+      function clearErrors() {
+        $$('.field-error').forEach(function (el) { el.classList.remove('visible'); });
+        $$('.form-input.error, .form-select.error').forEach(function (el) { el.classList.remove('error'); });
+      }
+      function $$(sel) { return [].slice.call(document.querySelectorAll(sel)); }
+
+      function showFieldError(input, errorEl, msg) {
+        input.classList.add('error');
+        errorEl.textContent = msg;
+        errorEl.classList.add('visible');
+      }
+
+      function validateForm() {
+        clearErrors();
+        var valid = true;
+
+        /* Account URL */
+        var url = accountUrl.value.trim();
+        if (!url) {
+          showFieldError(accountUrl, accountUrlError, 'Account URL is required.');
+          valid = false;
+        } else {
+          try {
+            var parsed = new URL(url);
+            if (!parsed.protocol.startsWith('http')) {
+              showFieldError(accountUrl, accountUrlError, 'URL must start with http:// or https://');
+              valid = false;
+            }
+          } catch (e) {
+            showFieldError(accountUrl, accountUrlError, 'Please enter a valid URL (e.g. https://instagram.com/username)');
+            valid = false;
+          }
+        }
+
+        /* Social Media */
+        if (!socialMedia.value) {
+          showFieldError(socialMedia, socialMediaError, 'Please select a social media platform.');
+          valid = false;
+        }
+
+        return valid;
+      }
+
+      /* ─── RESET FORM ─── */
+      function resetForm() {
+        form.reset();
+        clearErrors();
+        form.style.display = 'block';
+        successState.classList.remove('visible');
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('loading');
+      }
+
+      /* ─── SUBMIT ─── */
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        if (!validateForm()) return;
+
+        var user = window.authUser;
+        if (!user || !user.id) {
+          showToast('You must be logged in to submit a request.', 'error');
+          return;
+        }
+
+        var sb = window.__supabase || window.supabaseClient;
+        if (!sb) {
+          showToast('System connection error. Please refresh.', 'error');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.classList.add('loading');
+
+        var payload = {
+          user_id: user.id,
+          email: user.email || '',
+          account_url: accountUrl.value.trim(),
+          social_media: socialMedia.value,
+          likes: parseInt(likesAmount.value) || 0,
+          followers: parseInt(followersAmount.value) || 0,
+          additional_notes: additionalNotes.value.trim() || null,
+          status: 'Pending',
+          created_at: new Date().toISOString()
+        };
+
+        (window.__supabase || window.supabaseClient)
+          .from('boost_requests')
+          .insert(payload)
+          .select()
+          .then(function (res) {
+            if (res.error) throw res.error;
+
+            form.style.display = 'none';
+            successState.classList.add('visible');
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('loading');
+            showToast('Boost request submitted successfully!', 'success');
+          })
+          .catch(function (err) {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('loading');
+            showToast(err.message || 'Failed to submit request. Please try again.', 'error');
+          });
+      });
+
+      /* ─── NEW REQUEST BUTTON ─── */
+      $('#newRequestBtn').addEventListener('click', resetForm);
+
+      /* ─── REAL-TIME FIELD ERROR CLEAR ─── */
+      accountUrl.addEventListener('input', function () {
+        accountUrl.classList.remove('error');
+        accountUrlError.classList.remove('visible');
+      });
+      socialMedia.addEventListener('change', function () {
+        socialMedia.classList.remove('error');
+        socialMediaError.classList.remove('visible');
+      });
+
+      /* ─── NAVIGATION ─── */
+      $('#backBtn').addEventListener('click', function () { window.history.back(); });
+      $('#logoutBtn').addEventListener('click', function () {
+        var sb = window.__supabase || window.supabaseClient;
+        if (sb && typeof sb.auth.signOut === 'function') {
+          sb.auth.signOut().catch(function () {});
+        }
+        window.location.href = './index.html';
+      });
+
+      /* ─── AUTH GATE ─── */
+      function checkAuth() {
+        var sb = window.__supabase || window.supabaseClient;
+        if (!sb) {
+          showToast('System connection failed. Redirecting...', 'error');
+          setTimeout(function () { window.location.href = './index.html'; }, 1500);
+          return;
+        }
+
+        sb.auth.getSession().then(function (result) {
+          if (result.error || !result.data.session) {
+            window.location.href = './index.html';
+          } else {
+            window.userSession = result.data.session;
+            window.authUser = result.data.session.user;
+            window.sessionUser = result.data.session.user;
+          }
+        }).catch(function () {
+          window.location.href = './index.html';
+        });
+      }
+
+      checkAuth();
+    })();
+  </script>
+</body>
+</html>
